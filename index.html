@@ -1275,26 +1275,58 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
    before the dive starts) parks its animations and, for the
    surface, leaves the compositor entirely — it un-parks while
    still covered, so nothing starts or stops inside a visible
-   cross-fade. On touch / small screens (and if the frame-rate
-   sampler finds sustained jank, .perf-low) the subtlest swell
-   slices, sheen and caustic layers drop out: same water, far
-   fewer full-screen blends per frame. */
+   cross-fade.
+   Phones / touch screens run the opening in light mode from the
+   first frame (not after jank is detected): each stack keeps
+   only its base photograph plus one swell slice — the screen-
+   blended glows, drawn ray layers, sheen, caustics and glitter
+   canvas drop out, since the photographs already carry their
+   own sun, rays and sparkle. Same water, same words, a third
+   of the full-screen blends. While the opening fully covers
+   the stage (screens 1–2 and the dive between them), the
+   station scene and register underneath leave the compositor
+   entirely (.intro-under, toggled in applyIntro) and return
+   while the opening is still opaque, before its exit fade.
+   The frame-rate sampler's .perf-low drops desktop to the
+   same light stack if sustained jank shows up there. */
 .intro.surface-parked .intro-photo{visibility:hidden}
 .intro.surface-parked .intro-sea,
 .intro.surface-parked .intro-sea>*{animation-play-state:paused}
 .intro.explore-parked .explore-bg-img,
 .intro.explore-parked .explore-bg-img>*{animation-play-state:paused}
 .station:not(.near) .plate .media{animation-play-state:paused}
+.stage.intro-under .world,.stage.intro-under #seaBg,
+.stage.intro-under .rays,.stage.intro-under .brand,
+.stage.intro-under .corner,.stage.intro-under .rule,
+.stage.intro-under #depthAxis,.stage.intro-under .axis-x,
+.stage.intro-under .footnote,.stage.intro-under #soundBtn,
+.stage.intro-under #nextBtn{visibility:hidden}
+.stage.intro-under #seaBg,.stage.intro-under .rays,
+.stage.intro-under .plate .media{animation-play-state:paused}
 @media (max-width:900px), (pointer:coarse){
-  .slice-2,.slice-4,.e-slice-2,.e-slice-4,
-  .surface-sheen,.caustic-drift,.explore-caustics{display:none}
+  .slice-1,.slice-3,.slice-4,.e-slice-1,.e-slice-3,.e-slice-4,
+  .sun-glow,.explore-glow,.intro-rays,.explore-rays,
+  .surface-sheen,.caustic-drift,.explore-caustics,
+  #glitter{display:none}
+  .es-ghost{animation:none}
+  /* threshold stack starts out of the compositor; applyIntro
+     returns it (inline visibility) just before its cross-fade */
+  .explore-bg,.explore-screen{visibility:hidden}
+  /* poster type under the threshold water: fully covered at
+     rest on screen 2, back while still covered on the way up */
+  .intro.surface-parked .intro-title,.intro.surface-parked .intro-timeline,
+  .intro.surface-parked .intro-depth,.intro.surface-parked .intro-register,
+  .intro.surface-parked .intro-route,.intro.surface-parked .intro-band-rule,
+  .intro.surface-parked .horizon,.intro.surface-parked .sea-rise,
+  .intro.surface-parked .dark-veil{visibility:hidden}
 }
-.stage.perf-low .slice-2,.stage.perf-low .slice-4,
-.stage.perf-low .e-slice-2,.stage.perf-low .e-slice-4,
-.stage.perf-low .surface-sheen,.stage.perf-low .caustic-drift,
-.stage.perf-low .explore-caustics{display:none}
-.stage.perf-low #seaBg,.stage.perf-low .rays,
+.stage.perf-low .slice-1,.stage.perf-low .slice-3,.stage.perf-low .slice-4,
+.stage.perf-low .e-slice-1,.stage.perf-low .e-slice-3,.stage.perf-low .e-slice-4,
 .stage.perf-low .sun-glow,.stage.perf-low .explore-glow,
+.stage.perf-low .intro-rays,.stage.perf-low .explore-rays,
+.stage.perf-low .surface-sheen,.stage.perf-low .caustic-drift,
+.stage.perf-low .explore-caustics,.stage.perf-low #glitter{display:none}
+.stage.perf-low #seaBg,.stage.perf-low .rays,
 .stage.perf-low .es-ghost{animation-play-state:paused}
 
 /* ---------- boot preload: everything downloads before entry ----------
@@ -1780,6 +1812,11 @@ window.__bootWatch = setTimeout(function(){
 (function(){
   "use strict";
   var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* opening light mode on phones/touch: base photo + one slice per
+     stack, non-current stack and the scene underneath truly hidden
+     (see the smoothness-budget CSS); desktop keeps the full stack */
+  var liteMq = matchMedia("(max-width: 900px), (pointer: coarse)");
+  var introLite = liteMq.matches;
   var booting = true; /* boot gate up: no input, no video churn, no perf sampling */
   var clamp = function(v,a,b){ return Math.min(b, Math.max(a, v)); };
   var lerp = function(a,b,t){ return a + (b-a)*t; };
@@ -1840,6 +1877,7 @@ window.__bootWatch = setTimeout(function(){
       seaLayers = Array.prototype.slice.call(document.querySelectorAll(".sea-layer")),
       rays = document.getElementById("rays"),
       stations = Array.prototype.slice.call(document.querySelectorAll(".station"));
+  if (introLite) stage.classList.add("intro-under"); /* from the first frame, boot included */
 
   /* ---- museum data system, built once from the same numbers ----
      TL: hero age + species span on a 520 Myr bar. TR: hero length +
@@ -2721,7 +2759,37 @@ window.__bootWatch = setTimeout(function(){
     intro.classList.toggle("is-live", fCur < 0);
     intro.classList.toggle("surface-parked", t > 0.98);
     intro.classList.toggle("explore-parked", t < 0.02 && u === 0);
+    if (introLite){
+      /* light mode: the station scene underneath is not composited
+         at all while the opening covers it (u === 0); it returns
+         the moment the exit leg starts, while the opening is
+         still opaque, so the hand-off fade is unchanged. The
+         threshold stack likewise leaves the compositor until
+         just before its cross-fade begins (t 0.14) — no more
+         full-screen blend at a hair of opacity on screen 1 —
+         and its type until just before it starts rising. */
+      stage.classList.toggle("intro-under", u === 0);
+      var exVis = t < 0.10 ? "hidden" : "visible";
+      if (applyIntro._exVis !== exVis){
+        applyIntro._exVis = exVis; exploreBg.style.visibility = exVis;
+      }
+      var esVis = t < 0.45 ? "hidden" : "visible";
+      if (applyIntro._esVis !== esVis){
+        applyIntro._esVis = esVis; exploreScreen.style.visibility = esVis;
+      }
+    }
   }
+  function onLiteChange(){
+    introLite = liteMq.matches;
+    if (!introLite){
+      stage.classList.remove("intro-under");
+      exploreBg.style.visibility = ""; exploreScreen.style.visibility = "";
+      applyIntro._exVis = null; applyIntro._esVis = null;
+    }
+    lastIntroF = null; applyIntro();
+  }
+  if (liteMq.addEventListener) liteMq.addEventListener("change", onLiteChange);
+  else if (liteMq.addListener) liteMq.addListener(onLiteChange);
 
   /* explore entry: dive to the underwater threshold (screen 2) */
   var dragMoved = 0;
@@ -3654,10 +3722,10 @@ window.__bootWatch = setTimeout(function(){
        permanently for this visit */
     if (!perfLow && rawDt > 0 && rawDt < 100){
       if (!perfStart) perfStart = now;
-      else if (now - perfStart > 1500){
+      else if (now - perfStart > 800){
         perfSamples++;
         if (rawDt > 26) perfSlow++;
-        if (perfSamples >= 240){
+        if (perfSamples >= 90){
           if (perfSlow / perfSamples > 0.4){
             perfLow = true;
             stage.classList.add("perf-low");
@@ -3740,7 +3808,7 @@ window.__bootWatch = setTimeout(function(){
     if (!reduced && (wakeLive(now) || tick % 2 === 0)){
       drawParticles(now, Math.min(now - lastSnowT, 120) / 1000);
       lastSnowT = now;
-      if (fCur < EXPLORE_F + 0.1) drawGlitter(now); /* surface glitter only */
+      if (!introLite && !perfLow && fCur < EXPLORE_F + 0.1) drawGlitter(now); /* surface glitter only, full stack only */
     }
 
     /* light lags slightly behind the camera: sinking feel (audio filter) */
