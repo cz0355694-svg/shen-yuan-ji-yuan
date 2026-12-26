@@ -16,16 +16,16 @@
 <link rel="preload" as="image" href="assets/intro-sea.webp">
 <link rel="preload" as="image" href="assets/explore-underwater.webp">
 <link rel="preload" as="image" href="assets/poster-anomalocaris.webp">
-<link rel="preload" as="font" type="font/woff2" href="assets/abyss-serif-600-900.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/abyss-serif-400-500.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/abyss-serif-600-900.woff2" crossorigin>
 <title>深渊纪元 · 时间 × 深度</title>
 <style>
 /* local subset fonts (Noto Serif CJK SC / Liberation, OFL): no webfont
    request, so type is identical offline and on slow networks; system
    serif/mono stacks remain as fallback for any glyph outside the subset */
-@font-face{font-family:"Abyss Serif";src:url(assets/abyss-serif-400-500.woff2) format("woff2");
-  font-weight:400 500;font-style:normal;font-display:swap}
 @font-face{font-family:"Abyss Serif";src:url(assets/abyss-serif-600-900.woff2) format("woff2");
+  font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:"Abyss Serif";src:url(assets/abyss-serif-400-500.woff2) format("woff2");
   font-weight:600 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Abyss Latin";src:url(assets/abyss-latin-italic-400-500.woff2) format("woff2");
   font-weight:400 500;font-style:italic;font-display:swap}
@@ -425,7 +425,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
   background:#0a2c3d;border:1px solid var(--dot,#eef6f2);transform:translate(-50%,-50%);
   transition:width .35s ease,height .35s ease,background-color .35s ease}
 #depthAxis .axis-dot.on{width:9px;height:9px;background:var(--dot,#eef6f2)}
-#depthMarker{position:absolute;left:0;top:12.5%;z-index:2;transform:translate(-50%,-50%)}
+#depthMarker{position:absolute;left:0;top:0;z-index:2;transform:translate(-50%,-50%);will-change:transform}
 #depthMarker i{display:block;width:11px;height:11px;transform:rotate(45deg);
   background:var(--accent);box-shadow:0 0 0 5px rgba(238,246,242,.13)}
 /* five-hundred-million-year register along the bottom: seven era
@@ -486,23 +486,23 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
   transition:transform .42s ease,opacity .42s ease}
 .stage.assembled .brand{transform:translateX(-50%) translateY(0);opacity:1;
   transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .55s ease;
-  transition-delay:1.15s}
+  transition-delay:.72s}
 .stage.assembled .corner-tl,.stage.assembled .corner-tr{
   transform:translate(0,0);opacity:1;
   transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .55s ease;
-  transition-delay:1.22s}
+  transition-delay:.78s}
 .stage.assembled .rule{transform:translateY(0);opacity:.55;
   transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .55s ease;
-  transition-delay:1.3s}
+  transition-delay:.84s}
 .stage.assembled #depthAxis{transform:translateX(0);opacity:1;
   transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .55s ease;
-  transition-delay:1.38s}
+  transition-delay:.9s}
 .stage.assembled .axis-x{transform:translateX(-50%) translateY(0);opacity:1;
   transition:transform .8s cubic-bezier(.22,1,.36,1),opacity .55s ease;
-  transition-delay:1.6s}
+  transition-delay:1.02s}
 .stage.assembled .footnote{transform:translateX(-50%) translateY(0);opacity:1;
   transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .55s ease;
-  transition-delay:1.72s}
+  transition-delay:1.1s}
 /* retired: the next button already says where a tap goes, and a
    centred hint line could drift over a low fin on short screens */
 .scroll-hint{display:none}
@@ -1269,6 +1269,33 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
   .g-track{height:12svh}
   #introDepth{font-size:11px;min-width:34px}
 }
+/* ---------- smoothness budget ----------
+   The opening is two full-screen photo stacks; whichever stack is
+   fully covered (surface under the threshold water, threshold
+   before the dive starts) parks its animations and, for the
+   surface, leaves the compositor entirely — it un-parks while
+   still covered, so nothing starts or stops inside a visible
+   cross-fade. On touch / small screens (and if the frame-rate
+   sampler finds sustained jank, .perf-low) the subtlest swell
+   slices, sheen and caustic layers drop out: same water, far
+   fewer full-screen blends per frame. */
+.intro.surface-parked .intro-photo{visibility:hidden}
+.intro.surface-parked .intro-sea,
+.intro.surface-parked .intro-sea>*{animation-play-state:paused}
+.intro.explore-parked .explore-bg-img,
+.intro.explore-parked .explore-bg-img>*{animation-play-state:paused}
+.station:not(.near) .plate .media{animation-play-state:paused}
+@media (max-width:900px), (pointer:coarse){
+  .slice-2,.slice-4,.e-slice-2,.e-slice-4,
+  .surface-sheen,.caustic-drift,.explore-caustics{display:none}
+}
+.stage.perf-low .slice-2,.stage.perf-low .slice-4,
+.stage.perf-low .e-slice-2,.stage.perf-low .e-slice-4,
+.stage.perf-low .surface-sheen,.stage.perf-low .caustic-drift,
+.stage.perf-low .explore-caustics{display:none}
+.stage.perf-low #seaBg,.stage.perf-low .rays,
+.stage.perf-low .sun-glow,.stage.perf-low .explore-glow,
+.stage.perf-low .es-ghost{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){
   #explore{transition:none}
   .rv,.revealed .rv{opacity:1;transform:none;filter:none;transition:none}
@@ -1304,7 +1331,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
       <!-- 01 奇虾 -->
       <section class="station" data-i="0" inert>
         <figure class="plate">
-          <div class="media"><img class="poster-img" src="assets/poster-anomalocaris.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-anomalocaris.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="奇虾在浅海中游动，复眼与捕食附肢清晰"></video></div>
+          <div class="media"><img class="poster-img" decoding="async" src="assets/poster-anomalocaris.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-anomalocaris.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="奇虾在浅海中游动，复眼与捕食附肢清晰"></video></div>
         </figure>
         <div class="copy">
           <div class="q q-tl">
@@ -1331,7 +1358,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
       <!-- 02 邓氏鱼 -->
       <section class="station" data-i="1" inert>
         <figure class="plate">
-          <div class="media"><img class="poster-img" src="assets/poster-dunkleosteus.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-dunkleosteus.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="邓氏鱼在深蓝海水中游动，装甲头颅与刃状颌"></video></div>
+          <div class="media"><img class="poster-img" decoding="async" src="assets/poster-dunkleosteus.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-dunkleosteus.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="邓氏鱼在深蓝海水中游动，装甲头颅与刃状颌"></video></div>
         </figure>
         <div class="copy">
           <div class="q q-tl">
@@ -1358,7 +1385,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
       <!-- 03 旋齿鲨 -->
       <section class="station deep" data-i="2" inert>
         <figure class="plate">
-          <div class="media"><img class="poster-img" src="assets/poster-helicoprion.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-helicoprion.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="旋齿鲨在暗海中游动，口内螺旋齿盘"></video></div>
+          <div class="media"><img class="poster-img" decoding="async" src="assets/poster-helicoprion.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-helicoprion.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="旋齿鲨在暗海中游动，口内螺旋齿盘"></video></div>
         </figure>
         <div class="copy">
           <div class="q q-tl">
@@ -1385,7 +1412,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
       <!-- 04 滑齿龙 -->
       <section class="station" data-i="3" inert>
         <figure class="plate">
-          <div class="media"><img class="poster-img" src="assets/poster-pliosaurus.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-pliosaurus.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="滑齿龙四鳍划水游动，短颈巨头"></video></div>
+          <div class="media"><img class="poster-img" decoding="async" src="assets/poster-pliosaurus.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-pliosaurus.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="滑齿龙四鳍划水游动，短颈巨头"></video></div>
         </figure>
         <div class="copy">
           <div class="q q-tl">
@@ -1412,7 +1439,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
       <!-- 05 沧龙 -->
       <section class="station" data-i="4" inert>
         <figure class="plate">
-          <div class="media"><img class="poster-img" src="assets/poster-mosasaurus.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-mosasaurus.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="沧龙以 S 形摆动长尾游动"></video></div>
+          <div class="media"><img class="poster-img" decoding="async" src="assets/poster-mosasaurus.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-mosasaurus.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="沧龙以 S 形摆动长尾游动"></video></div>
         </figure>
         <div class="copy">
           <div class="q q-tl">
@@ -1439,7 +1466,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
       <!-- 06 巨齿鲨 -->
       <section class="station mid-deep" data-i="5" inert>
         <figure class="plate">
-          <div class="media"><img class="poster-img" src="assets/poster-megalodon.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-megalodon.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="巨齿鲨向右游动，尾鳍左右摆动"></video></div>
+          <div class="media"><img class="poster-img" decoding="async" src="assets/poster-megalodon.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-megalodon.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="巨齿鲨向右游动，尾鳍左右摆动"></video></div>
         </figure>
         <div class="copy">
           <div class="q q-tl">
@@ -1466,7 +1493,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
       <!-- 现代尾声 虎鲸 -->
       <section class="station" data-i="6" inert>
         <figure class="plate">
-          <div class="media"><img class="poster-img" src="assets/poster-orca.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-orca.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="虎鲸向右游动，黑白体色，尾鳍上下摆动"></video></div>
+          <div class="media"><img class="poster-img" decoding="async" src="assets/poster-orca.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-orca.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="虎鲸向右游动，黑白体色，尾鳍上下摆动"></video></div>
         </figure>
         <div class="copy">
           <div class="q q-tl">
@@ -1837,22 +1864,22 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
       el.style.setProperty("--rd", delay + "ms");
     }
     rv(st.querySelector(".no-row"), 0, "rv-tl");
-    rv(st.querySelector("h2"), 80, "rv-tl", true);
-    rv(st.querySelector(".la"), 160, "rv-tl");
-    rv(st.querySelector(".ageviz"), 260, "rv-tl", true);
+    rv(st.querySelector("h2"), 50, "rv-tl", true);
+    rv(st.querySelector(".la"), 100, "rv-tl");
+    rv(st.querySelector(".ageviz"), 165, "rv-tl", true);
     var lenviz = st.querySelector(".lenviz");
-    rv(lenviz.querySelector(".q-label"), 460, "rv-tr");
-    rv(lenviz.querySelector(".len-big"), 520, "rv-tr", true);
-    rv(lenviz.querySelector(".len-note"), 580, "rv-tr");
-    rv(st.querySelector(".d-main"), 740, "rv-br", true);
+    rv(lenviz.querySelector(".q-label"), 290, "rv-tr");
+    rv(lenviz.querySelector(".len-big"), 330, "rv-tr", true);
+    rv(lenviz.querySelector(".len-note"), 365, "rv-tr");
+    rv(st.querySelector(".d-main"), 465, "rv-br", true);
     var silCol = lenviz.querySelector(".sil-col");
-    silCol.style.setProperty("--rd", "920ms");
+    silCol.style.setProperty("--rd", "575ms");
     Array.prototype.forEach.call(silCol.querySelectorAll(".sil-row"),
-      function(row, j){ rv(row, 920 + j * 70, "rv-tr"); });
+      function(row, j){ rv(row, 575 + j * 45, "rv-tr"); });
     Array.prototype.forEach.call(st.querySelectorAll(".facts p"),
-      function(p, j){ rv(p, 1180 + j * 140, "rv-bl"); });
+      function(p, j){ rv(p, 740 + j * 90, "rv-bl"); });
     var voiceEl = st.querySelector(".voice");
-    rv(voiceEl, 1560, "rv-b", true);
+    rv(voiceEl, 980, "rv-b", true);
     voiceEl.style.setProperty("--ry", "14px"); /* short rise: never crosses the facts */
   });
 
@@ -1905,7 +1932,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
   /* ---------- layout: world geometry ---------- */
   var VW = 0, VH = 0, spacing = 0, stW = 0, axisTrackW = 0, nodeX = [], nodeY = [], plateY = [],
       segLen = [], totalLen = 0, routeEl = null, travelledEl = null, nodeEls = [],
-      copyWg = 0;
+      copyWg = 0, axisH = 0;
 
   /* true linear depth scale: 0 m surface to 200 m seabed spans
      DEPTH_SPAN viewport heights, so vertical gaps are in real
@@ -1974,24 +2001,24 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
          the line. Nothing else enters that band. */
       var ry = fy + L.rulerY / 100 * ph;
       var tickDir = L.ruler === "top" ? 1 : -1;
-      s += line("M" + f(rx0) + " " + f(ry) + " H" + f(rx1), "#eef6f2", 1, .8, 640, 820);
+      s += line("M" + f(rx0) + " " + f(ry) + " H" + f(rx1), "#eef6f2", 1, .8, 400, 650);
       var len = ST[i].len, step = len < 1 ? 0.1 : len <= 4 ? 1 : len <= 8 ? 2 : 5, m, tx;
       for (m = 0; m <= len + 0.001; m += step){
         tx = rx0 + (m / len) * (rx1 - rx0);
         s += '<path class="lk-fade" d="M' + f(tx) + " " + f(ry)
           + " V" + f(ry + tickDir * 8) + '" stroke="' + era
           + '" stroke-width="1" style="--lo:.9;--ld:'
-          + Math.round(1020 + (m / len) * 260) + 'ms"/>';
+          + Math.round(640 + (m / len) * 170) + 'ms"/>';
       }
       if (Math.abs(len / step - Math.round(len / step)) > 0.01)
         s += '<path class="lk-fade" d="M' + f(rx1) + " " + f(ry)
           + " V" + f(ry + tickDir * 8) + '" stroke="' + era
-          + '" stroke-width="1" style="--lo:.9;--ld:1280ms"/>';
+          + '" stroke-width="1" style="--lo:.9;--ld:810ms"/>';
       var labY = ry + (L.ruler === "top" ? 22 : 16);
       s += '<text class="lk-fade" x="' + f(rx0) + '" y="' + f(labY)
-        + '" style="--ld:1180ms">0</text>';
+        + '" style="--ld:740ms">0</text>';
       s += '<text class="lk-fade" x="' + f(rx1) + '" y="' + f(labY)
-        + '" text-anchor="end" style="--ld:1240ms">' + LEN_REP[i] + ' 米</text>';
+        + '" text-anchor="end" style="--ld:780ms">' + LEN_REP[i] + ' 米</text>';
 
       /* 2 · depth line: from the depth block leftward into the
          water beside the body's lower right, ending in a dot
@@ -2000,14 +2027,14 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
       if (mobile){
         var my = axisY + ST[i].depth / 200 * axisH;
         s += line("M" + f(axisX + 5) + " " + f(my) + " H" + f(axisX + 11),
-          era, 1, .7, 950, 450);
+          era, 1, .7, 600, 380);
       } else {
         var br = relTo(st.querySelector(".d-main"), copy);
         var dy = br.y + 8, dx0 = rx1 + 16, dx1 = br.x - 10;
         if (dx1 - dx0 >= 26){
-          s += line("M" + f(dx1) + " " + f(dy) + " H" + f(dx0), era, 1, .6, 950, 550);
+          s += line("M" + f(dx1) + " " + f(dy) + " H" + f(dx0), era, 1, .6, 600, 450);
           s += '<circle class="lk-dot" cx="' + f(dx0) + '" cy="' + f(dy)
-            + '" r="2.4" fill="' + era + '" style="--ld:1480ms"/>';
+            + '" r="2.4" fill="' + era + '" style="--ld:980ms"/>';
         }
       }
 
@@ -2030,11 +2057,11 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
       var ex = dot[0] - vx / vl * 11, ey = dot[1] - vy / vl * 11;
       s += line("M" + f(wa[0]) + " " + f(wa[1])
         + " Q" + f(ctrl[0]) + " " + f(ctrl[1])
-        + " " + f(ex) + " " + f(ey), era, 1.2, .9, 1300, 850);
+        + " " + f(ex) + " " + f(ey), era, 1.2, .9, 820, 700);
       if (mobile)
         s += '<circle class="lk-dot" cx="' + f(wa[0]) + '" cy="' + f(wa[1])
-          + '" r="2.4" fill="' + era + '" style="--ld:1300ms"/>';
-      s += '<g class="lk-dot" style="--ld:2050ms">'
+          + '" r="2.4" fill="' + era + '" style="--ld:820ms"/>';
+      s += '<g class="lk-dot" style="--ld:1320ms">'
         + '<circle cx="' + f(dot[0]) + '" cy="' + f(dot[1])
         + '" r="9" fill="none" stroke="' + era + '" stroke-opacity=".95"/>'
         + '<circle cx="' + f(dot[0]) + '" cy="' + f(dot[1])
@@ -2059,6 +2086,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     chart.setAttribute("height", worldH);
     chart.setAttribute("viewBox", "0 0 " + worldW + " " + worldH);
     axisTrackW = axisTrack.clientWidth || VW * 0.64;
+    axisH = depthAxis.clientHeight || VH * 0.68;
 
     nodeX = []; nodeY = []; plateY = [];
     stations.forEach(function(st, i){
@@ -2193,11 +2221,11 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
         /* two seas each side stay rasterised: the incoming sea is
            painted at opacity 0 well before the fade reaches it,
            and the sea behind is ready for a backward swipe */
-        layer.classList.toggle("sea-on", li >= seaBase - 2 && li <= seaBase + 2);
+        layer.classList.toggle("sea-on", li >= seaBase - 1 && li <= seaBase + 2);
       });
     }
     seaLayers.forEach(function(layer, li){
-      if (li < seaBase - 2 || li > seaBase + 2) return;
+      if (li < seaBase - 1 || li > seaBase + 2) return;
       /* linear cross-fade either direction: base opaque, incoming
          at the travelled fraction, pre-rasterised spare at 0 */
       setO(layer, li <= seaBase ? 1 : li === seaBase + 1 ? seaFrac : 0);
@@ -2264,10 +2292,11 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     /* fixed register: depth diamond rides the left axis at the
        interpolated water layer, time diamond rides the bottom axis;
        both take the era colour interpolated between stations */
-    var dmTop = Math.round(depth / 2 * 100) / 100;
-    if (dmTop !== applyFrame._dmTop){
-      applyFrame._dmTop = dmTop;
-      depthMarker.style.top = dmTop + "%";
+    var dmY = Math.round(depth / 200 * axisH * 2) / 2;
+    if (dmY !== applyFrame._dmY){
+      applyFrame._dmY = dmY;
+      depthMarker.style.transform =
+        "translate(-50%,-50%) translateY(" + dmY + "px)";
     }
     var tmX = Math.round(f / 6 * axisTrackW * 10) / 10;
     if (tmX !== applyFrame._tmX){
@@ -2346,12 +2375,18 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
         primed, far stations pause. Nothing is ever unloaded, so
         swiping back and forth never re-fetches or re-decodes. */
   var vidKey = "";
-  function ensureLoaded(i){
+  function ensureLoaded(i, eager){
     var v = videos[i], want = v.getAttribute("data-src");
     if (v.getAttribute("src") !== want){
-      v.preload = "auto";
+      /* only the playing / destination video downloads eagerly;
+         neighbours sit at metadata so they never steal bandwidth
+         from the loop on screen (the stall that read as jank on
+         slow links) — priming upgrades them once parked */
+      v.preload = eager ? "auto" : "metadata";
       v.src = want;
       v.load();
+    } else if (eager && v.preload !== "auto"){
+      v.preload = "auto";
     }
   }
   function tryPlay(i){
@@ -2371,7 +2406,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
   function primeVideo(i){
     var v = videos[i];
     if (reduced || v._primed || v._priming || v._wantPlay || document.hidden) return;
-    ensureLoaded(i);
+    ensureLoaded(i, true);
     if (v.readyState < 2){
       if (!v._primeWait){
         v._primeWait = true;
@@ -2399,11 +2434,13 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     if (!list.length) return;
     clearTimeout(primeTimer);
     var k = 0;
-    (function next(){
+    /* first warm-up waits until the arrival has settled and the
+       playing loop has had the link to itself */
+    primeTimer = setTimeout(function next(){
       if (k >= list.length) return;
       primeVideo(list[k++]);
-      primeTimer = setTimeout(next, 320); /* one decoder warm-up at a time */
-    })();
+      primeTimer = setTimeout(next, 450); /* one decoder warm-up at a time */
+    }, 900);
   }
   function updateVideos(force){
     var dest = (glide && glide.to >= 0) ? clamp(Math.round(glide.to), 0, 6)
@@ -2428,7 +2465,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     var toPrime = [];
     videos.forEach(function(v, j){
       v._wantPlay = !!play[j];
-      if (load[j]) ensureLoaded(j);
+      if (load[j]) ensureLoaded(j, !!play[j] || j === dest);
       if (play[j]) tryPlay(j);
       else if (!v._priming && !v.paused) v.pause();
       if (load[j] && !play[j] && !v._primed) toPrime.push(j);
@@ -2437,7 +2474,10 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
        never stack decoder work on top of a fast drag; the actual
        destination primes first */
     toPrime.sort(function(a, b){ return (a === dest ? -1 : 0) - (b === dest ? -1 : 0); });
-    if (!dragging && pendingGlide === null) schedulePrimes(toPrime);
+    /* nothing downloads behind the opening poster: priming starts
+       at the threshold screen, while it is being read */
+    if (!dragging && pendingGlide === null
+        && (fCur >= EXPLORE_F - 0.01 || dest >= 0)) schedulePrimes(toPrime);
   }
   document.addEventListener("visibilitychange", function(){
     if (document.hidden) videos.forEach(function(v){ v.pause(); });
@@ -2569,6 +2609,8 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     /* both stacks keep playing until the opening is gone entirely;
        nothing starts or parks anywhere inside the 1->2 switch */
     intro.classList.toggle("is-live", fCur < 0);
+    intro.classList.toggle("surface-parked", t > 0.98);
+    intro.classList.toggle("explore-parked", t < 0.02 && u === 0);
   }
 
   /* explore entry: dive to the underwater threshold (screen 2) */
@@ -2595,7 +2637,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     if (pendingGlide !== null){ pendingGlide = null; clearTimeout(pendingTimer); }
     if (glide){ glide = null; fTarget = fCur; } /* wheel takes over mid-glide */
     if (wheelBaseF === null) wheelBaseF = fTarget; /* where this burst began */
-    fTarget = clamp(fTarget + d * (fTarget < 0 ? 0.0016 : 0.00085), F_MIN, F_MAX);
+    fTarget = clamp(fTarget + d * (fTarget < 0 ? 0.0019 : 0.0011), F_MIN, F_MAX);
     clearTimeout(wheelSnapTimer);
     wheelSnapTimer = setTimeout(function(){
       var base = wheelBaseF; wheelBaseF = null;
@@ -2645,12 +2687,16 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     }
     var dx = e.clientX - lastPX, dy = e.clientY - lastPY;
     var dt = Math.max(1, now - lastPT);
-    /* 1:1 follow between stations: the world moves exactly as many
-       pixels as the finger (one station = `spacing` px of travel).
-       The two opening legs are short, so a screen-width swipe
-       crosses one; on the dive leg swiping up also dives.
+    /* the camera follows the finger with gain (see hDiv below):
+       one firm swipe crosses a leg instead of three. The two
+       opening legs are short, so a screen-width swipe crosses
+       one; on the dive leg swiping up also dives.
        fCur is set directly — no spring lag. */
-    var hDiv = dragStartF < 0 ? VW * 1.25 : spacing;
+    /* drag gain: one firm swipe crosses a leg. The world spacing
+       is several screens of open water, so a literal 1:1 finger
+       needed three swipes per station and felt stuck; the camera
+       now travels ~1.9x the finger between stations */
+    var hDiv = dragStartF < 0 ? VW * 1.05 : spacing * 0.52;
     var diveLeg = dragStartF < EXPLORE_F + 0.01;
     var total = -(e.clientX - startX) / hDiv;
     if (diveLeg) total += -(e.clientY - startY) / (VH * 1.12);
@@ -2683,9 +2729,9 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
       /* a clear drag or flick past ~28% of the leg commits to the
          neighbouring screen even if projection falls short */
       if (snap === base && bi < STOPS.length - 1
-          && projected - base > 0.28 * (STOPS[bi + 1] - base)) snap = STOPS[bi + 1];
+          && projected - base > 0.20 * (STOPS[bi + 1] - base)) snap = STOPS[bi + 1];
       if (snap === base && bi > 0
-          && base - projected > 0.28 * (base - STOPS[bi - 1])) snap = STOPS[bi - 1];
+          && base - projected > 0.20 * (base - STOPS[bi - 1])) snap = STOPS[bi - 1];
       /* screen 2 alone is magnetic (see the wheel rule): a swipe
          toward the threshold past ~14% of its leg settles onto
          screen 2 instead of falling back, so a released swipe
@@ -2749,7 +2795,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
      the water stays smooth without raising the parked cost. */
   var wakeTrail = [], wakeRipples = [], wakePtrs = {};
   var wakeHover = { x: 0, y: 0, on: false, down: false, press: 0 };
-  var WAKE_TRAIL_LIFE = 1750, WAKE_TRAIL_CAP = 46;
+  var WAKE_TRAIL_LIFE = 1750, WAKE_TRAIL_CAP = 30;
   var WAKE_SCALE = 0.6; /* trail water masses at 60% size */
   var WAKE_ALPHA = 0.55; /* drag trace only: fainter, more transparent;
                             press/tap rings and the resting dent keep
@@ -2793,14 +2839,14 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     var speed = Math.hypot(x - p.rx, y - p.ry) / dt * 1000;
     p.rx = x; p.ry = y; p.rt = now;
     var step = Math.hypot(x - p.ax, y - p.ay);
-    if (step < 13 * WAKE_SCALE) return; /* sample a mass every ~8 px */
+    if (step < 17 * WAKE_SCALE) return; /* sample a mass every ~10 px */
     /* interpolate along the segment so even a fast flick lays a
        continuous chain of overlapping masses, never beads with
        gaps; each mass remembers its speed (its birth size), its
        travel direction (its stretch) and a seed (its wobble) */
     var sp = clamp(speed / 950, 0, 1);
     var ang = Math.atan2(y - p.ay, x - p.ax);
-    var n = Math.min(16, Math.ceil(step / (13 * WAKE_SCALE))), k;
+    var n = Math.min(12, Math.ceil(step / (17 * WAKE_SCALE))), k;
     for (k = 1; k <= n; k++){
       var f = k / n;
       wakeTrail.push({ x: p.ax + (x - p.ax) * f,
@@ -2820,7 +2866,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     if (reduced) return;
     var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
     if (evs && evs.length > 1){
-      for (var i = Math.max(0, evs.length - 8); i < evs.length; i++)
+      for (var i = Math.max(0, evs.length - 5); i < evs.length; i++)
         sampleWake(evs[i].clientX, evs[i].clientY,
           Math.min(evs[i].timeStamp || performance.now(), performance.now()),
           e.pointerId);
@@ -3062,7 +3108,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     if (pendingGlide !== null){ pendingGlide = null; clearTimeout(pendingTimer); }
     if (!reduced && to >= 0 && to <= 6 && !document.hidden
         && videos[to].readyState < 2){
-      ensureLoaded(to);
+      ensureLoaded(to, true);
       if (to > 0) ensureLoaded(to - 1);
       if (to < 6) ensureLoaded(to + 1);
       pendingGlide = to;
@@ -3087,15 +3133,14 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     var drop = Math.abs(sampleAt(clamp(to,0,6), "depth")
       - sampleAt(clamp(fCur,0,6), "depth"));
     var dur;
-    if (to === F_MIN && dist > 3) dur = 4600; /* full rewind home */
-    else if (to === EXPLORE_F && fCur < EXPLORE_F) dur = 2350; /* the dive */
-    else if (to === F_MIN && fCur <= EXPLORE_F + 0.01) dur = 2150; /* resurface */
-    else if (to === 0 && fCur < 0) dur = 2150; /* turn right to Anomalocaris */
-    else if (to === EXPLORE_F && fCur >= 0) dur = 1950; /* back to threshold */
-    /* one station leg ≈ 2.2–2.4 s (deeper drop, a little longer);
-       the data assembly then runs on arrival, so a full switch
-       breathes instead of snapping */
-    else dur = clamp(1650 + dist * 550 + drop * 2.2, 2050, 3600);
+    if (to === F_MIN && dist > 3) dur = 3400; /* full rewind home */
+    else if (to === EXPLORE_F && fCur < EXPLORE_F) dur = 1900; /* the dive */
+    else if (to === F_MIN && fCur <= EXPLORE_F + 0.01) dur = 1750; /* resurface */
+    else if (to === 0 && fCur < 0) dur = 1750; /* turn right to Anomalocaris */
+    else if (to === EXPLORE_F && fCur >= 0) dur = 1600; /* back to threshold */
+    /* one station leg ≈ 1.6–1.9 s (deeper drop, a little longer);
+       the data assembly then runs on arrival */
+    else dur = clamp(1250 + dist * 420 + drop * 1.6, 1550, 2600);
     var now = performance.now();
     if (glide && dist > 0.15
         && (to - fCur) * (glide.to - glide.from) > 0){
@@ -3327,7 +3372,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     bubbles = []; snow = [];
     var clusters = [];
     for (var c = 0; c < 5; c++) clusters.push(Math.random());
-    var nb = VW <= 760 ? 20 : 32, ns = VW <= 760 ? 50 : 80, i, r;
+    var nb = VW <= 760 ? 14 : 26, ns = VW <= 760 ? 36 : 64, i, r;
     for (i = 0; i < nb; i++){
       r = Math.random() < 0.14 ? 5 + Math.random() * 6 : 1.2 + Math.random() * 3.8;
       bubbles.push({
@@ -3348,7 +3393,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     }
   }
   function sizeSnow(){
-    var dpr = Math.min(window.devicePixelRatio || 1, VW <= 760 ? 1.25 : 1.5);
+    var dpr = Math.min(window.devicePixelRatio || 1, VW <= 760 ? 1 : 1.25);
     snowW = VW; snowH = VH;
     snowCv.width = Math.round(VW * dpr);
     snowCv.height = Math.round(VH * dpr);
@@ -3366,7 +3411,8 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     var ex = clamp(1 - Math.abs(fCur - EXPLORE_F) / 0.42, 0, 1);
     ex = ex * ex * (3 - 2 * ex);
     var aMul = 1 + ex * 0.28, rMul = 1 + ex * 0.12, mDt = dtS * (1 + ex * 0.16);
-    for (i = 0; i < snow.length; i++){
+    var pStep = perfLow ? 2 : 1;
+    for (i = 0; i < snow.length; i += pStep){
       p = snow[i];
       if (dtS){
         p.y += p.sp * mDt / snowH;
@@ -3380,7 +3426,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
       ctx.fillStyle = "rgba(226,240,246," + Math.min(0.36, p.a * dim * aMul * (0.88 + 0.12 * Math.sin(t * 0.35 + p.ph))).toFixed(3) + ")";
       ctx.fill();
     }
-    for (i = 0; i < bubbles.length; i++){
+    for (i = 0; i < bubbles.length; i += pStep){
       p = bubbles[i];
       if (dtS){
         p.y -= p.sp * mDt / snowH;
@@ -3421,7 +3467,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
   function seedGlitter(){
     glints = [];
     var small = VW <= 760, i, v;
-    var nSurf = small ? 48 : 76, nCaus = small ? 24 : 36;
+    var nSurf = small ? 36 : 64, nCaus = small ? 18 : 30;
     for (i = 0; i < nSurf; i++){
       v = Math.pow(Math.random(), 0.85); /* 0 at horizon, 1 at foreground waterline */
       glints.push({
@@ -3449,7 +3495,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     }
   }
   function sizeGlitter(){
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    var dpr = 1; /* soft glints: full DPR buys nothing here */
     glitterW = glitterCv.clientWidth || VW;
     glitterH = glitterCv.clientHeight || VH;
     glitterCv.width = Math.round(glitterW * dpr);
@@ -3479,13 +3525,33 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
 
   /* ---------- main loop: smoothed camera over a living sea ---------- */
   var last = performance.now();
+  var perfLow = false, perfSamples = 0, perfSlow = 0, perfStart = 0;
   var smoothLight = ST[0].light;
   var lastAppliedF = null, lastSnowT = 0, travelling = false;
   function frame(now){
     requestAnimationFrame(frame);
     tick++;
     if (document.hidden){ last = now; return; }
-    var dt = Math.min(100, now - last); last = now;
+    var rawDt = now - last;
+    var dt = Math.min(100, rawDt); last = now;
+    /* adaptive quality: if a large share of frames over the first
+       seconds miss 26 ms (weak GPU / in-app browser), drop the
+       subtlest full-screen layers and halve the particles —
+       permanently for this visit */
+    if (!perfLow && rawDt > 0 && rawDt < 100){
+      if (!perfStart) perfStart = now;
+      else if (now - perfStart > 1500){
+        perfSamples++;
+        if (rawDt > 26) perfSlow++;
+        if (perfSamples >= 240){
+          if (perfSlow / perfSamples > 0.4){
+            perfLow = true;
+            stage.classList.add("perf-low");
+            WAKE_TRAIL_CAP = 18;
+          } else perfSamples = -100000; /* smooth: stop sampling */
+        }
+      }
+    }
     var dtS = Math.min(dt, 50) / 1000;
     if (glide){
       /* tap-glide: fCur follows the eased path exactly, fTarget rides
@@ -3509,8 +3575,8 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
          threshold定格 lands decisively instead of creeping the
          last stretch halfway-shown. Other stations unchanged. */
       var stiff = snapTo === EXPLORE_F;
-      fVel += ((snapTo - fCur) * (stiff ? 46 : 18)
-        - fVel * (stiff ? 13.6 : 8.5)) * dtS;
+      fVel += ((snapTo - fCur) * (stiff ? 46 : 26)
+        - fVel * (stiff ? 13.6 : 10.2)) * dtS;
       fCur += fVel * dtS;
       if (Math.abs(snapTo - fCur) < (stiff ? 0.0018 : 0.0006)
           && Math.abs(fVel) < (stiff ? 0.02 : 0.006)){
