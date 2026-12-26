@@ -16,16 +16,16 @@
 <link rel="preload" as="image" href="assets/intro-sea.webp">
 <link rel="preload" as="image" href="assets/explore-underwater.webp">
 <link rel="preload" as="image" href="assets/poster-anomalocaris.webp">
-<link rel="preload" as="font" type="font/woff2" href="assets/abyss-serif-400-500.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/abyss-serif-600-900.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/abyss-serif-400-500.woff2" crossorigin>
 <title>深渊纪元 · 时间 × 深度</title>
 <style>
 /* local subset fonts (Noto Serif CJK SC / Liberation, OFL): no webfont
    request, so type is identical offline and on slow networks; system
    serif/mono stacks remain as fallback for any glyph outside the subset */
-@font-face{font-family:"Abyss Serif";src:url(assets/abyss-serif-600-900.woff2) format("woff2");
-  font-weight:400 500;font-style:normal;font-display:swap}
 @font-face{font-family:"Abyss Serif";src:url(assets/abyss-serif-400-500.woff2) format("woff2");
+  font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:"Abyss Serif";src:url(assets/abyss-serif-600-900.woff2) format("woff2");
   font-weight:600 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Abyss Latin";src:url(assets/abyss-latin-italic-400-500.woff2) format("woff2");
   font-weight:400 500;font-style:italic;font-display:swap}
@@ -1296,6 +1296,69 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
 .stage.perf-low #seaBg,.stage.perf-low .rays,
 .stage.perf-low .sun-glow,.stage.perf-low .explore-glow,
 .stage.perf-low .es-ghost{animation-play-state:paused}
+
+/* ---------- boot preload: everything downloads before entry ----------
+   A full-screen gate in the same register as the poster (hairlines,
+   mono labels, era dots). It lifts only when every video, image and
+   font is in memory and each loop's decoder has been warmed, so
+   travel never waits on the network or a cold decoder. */
+#boot{position:fixed;inset:0;z-index:90;display:flex;align-items:center;
+  justify-content:center;color:var(--ink);font-family:var(--serif);
+  padding:28px 20px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:
+    radial-gradient(ellipse 78% 52% at 50% -14%, rgba(111,159,192,.55) 0%, transparent 64%),
+    radial-gradient(ellipse 56% 74% at -12% 50%, rgba(4,58,92,.8) 0%, transparent 68%),
+    radial-gradient(ellipse 56% 74% at 112% 50%, rgba(6,90,126,.7) 0%, transparent 68%),
+    radial-gradient(ellipse 78% 56% at 50% 114%, rgba(10,66,88,.85) 0%, transparent 64%),
+    linear-gradient(180deg,#07293f 0%,#04263c 52%,#021a2b 100%);
+  transition:opacity .65s ease,visibility .65s}
+#boot.done{opacity:0;visibility:hidden;pointer-events:none}
+.boot-inner{width:min(540px,90vw)}
+.boot-kicker{display:flex;justify-content:space-between;gap:20px;margin:0;
+  padding-bottom:11px;border-bottom:1px solid rgba(238,246,242,.3);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;
+  color:rgba(238,246,242,.78);white-space:nowrap}
+.boot-title{margin:26px 0 0;font-size:clamp(30px,6.4vw,44px);font-weight:900;
+  letter-spacing:.06em;line-height:1.2;color:#f4f8f4}
+.boot-sub{margin:12px 0 0;font-size:14.5px;font-weight:600;line-height:1.85;
+  color:rgba(238,246,242,.88);text-wrap:balance}
+.boot-pct-row{display:flex;align-items:baseline;justify-content:space-between;
+  gap:18px;margin-top:30px}
+#bootPct{font-family:var(--mono);font-size:clamp(46px,11vw,64px);font-weight:500;
+  line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+#bootPct small{font-size:.42em;color:var(--ink-dim);margin-left:4px}
+#bootPhase{font-family:var(--mono);font-size:10.5px;letter-spacing:.26em;
+  color:var(--ink-dim);white-space:nowrap}
+.boot-bar{height:2px;margin-top:16px;background:rgba(238,246,242,.18);
+  border-radius:2px;overflow:hidden}
+#bootFill{display:block;height:100%;width:100%;background:var(--accent);
+  border-radius:2px;transform:scaleX(0);transform-origin:left center;
+  will-change:transform}
+.boot-meta{display:flex;justify-content:space-between;gap:18px;margin-top:11px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+  color:rgba(238,246,242,.66);font-variant-numeric:tabular-nums;white-space:nowrap}
+.boot-creatures{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;
+  margin-top:30px;padding-top:18px;border-top:1px solid rgba(238,246,242,.16)}
+.boot-creatures span{display:flex;flex-direction:column;align-items:center;gap:8px;
+  font-size:11.5px;font-weight:600;letter-spacing:.1em;color:rgba(238,246,242,.92);
+  opacity:.32;transition:opacity .45s ease}
+.boot-creatures span i{width:8px;height:8px;border-radius:50%;
+  border:1px solid rgba(238,246,242,.75);background:transparent;
+  transition:background .45s ease,border-color .45s ease}
+.boot-creatures span.on{opacity:1}
+.boot-creatures span.on i{background:var(--c);border-color:var(--c)}
+#boot.no-video .boot-creatures{display:none}
+.boot-actions{display:flex;gap:26px;margin-top:30px;min-height:22px}
+.boot-actions button{appearance:none;background:none;border:0;cursor:pointer;
+  padding:4px 0;font-family:var(--mono);font-size:11px;letter-spacing:.22em;
+  color:var(--ink-dim);border-bottom:1px solid rgba(255,217,138,.55);
+  transition:color .3s}
+.boot-actions button:hover{color:var(--accent)}
+.boot-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){
+  #boot{transition:none}
+  .boot-creatures span,.boot-creatures span i{transition:none}
+}
 @media (prefers-reduced-motion:reduce){
   #explore{transition:none}
   .rv,.revealed .rv{opacity:1;transform:none;filter:none;transition:none}
@@ -1312,7 +1375,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
 </style>
 </head>
 <body>
-<div class="stage" id="stage" tabindex="-1">
+<div class="stage" id="stage" tabindex="-1" inert>
     <p class="sr-only" id="srStatus" aria-live="polite"></p>
     <!-- one ocean: each layer extends its station video's sampled
          edge/corner colours outward; travel cross-fades the layers -->
@@ -1674,10 +1737,50 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     </div>
 </div>
 
+<!-- boot gate: all media downloads (and every loop decoder warms)
+     behind this screen; it lifts by itself when the ocean is ready -->
+<div id="boot" role="dialog" aria-modal="true" aria-label="正在下载全部画面">
+  <div class="boot-inner">
+    <p class="boot-kicker"><span>深渊纪元</span><span>TIME × DEPTH</span></p>
+    <h2 class="boot-title" id="bootTitle">先把整片海洋下载好</h2>
+    <p class="boot-sub" id="bootSub">7 段影像、9 张图片和字体全部下完才进入，之后滑动不再等网络。</p>
+    <div class="boot-pct-row"><span id="bootPct">0<small>%</small></span><span id="bootPhase">正在连接…</span></div>
+    <div class="boot-bar" id="bootBar" role="progressbar" aria-label="下载进度"
+      aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bootFill"></i></div>
+    <div class="boot-meta"><span id="bootNow">准备中</span><span id="bootMB">0.0 / 4.9 MB</span></div>
+    <div class="boot-creatures" aria-hidden="true">
+      <span style="--c:#6fd3c5"><i></i>奇虾</span>
+      <span style="--c:#82aedd"><i></i>邓氏鱼</span>
+      <span style="--c:#b7a6e8"><i></i>旋齿鲨</span>
+      <span style="--c:#93d67e"><i></i>滑齿龙</span>
+      <span style="--c:#eab45c"><i></i>沧龙</span>
+      <span style="--c:#ef8a6d"><i></i>巨齿鲨</span>
+      <span style="--c:#9fe3ff"><i></i>虎鲸</span>
+    </div>
+    <div class="boot-actions">
+      <button id="bootRetry" type="button" hidden>重新下载</button>
+      <button id="bootSkip" type="button" hidden>先进入，边看边下</button>
+    </div>
+  </div>
+</div>
+<noscript><style>#boot{display:none}</style></noscript>
+<script>
+/* if the main script never starts, never trap the reader behind the gate */
+window.__bootWatch = setTimeout(function(){
+  if (!window.__bootStarted){
+    var b = document.getElementById("boot");
+    if (b) b.style.display = "none";
+    var st = document.getElementById("stage");
+    if (st) st.removeAttribute("inert");
+  }
+}, 6000);
+</script>
+
 <script>
 (function(){
   "use strict";
   var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var booting = true; /* boot gate up: no input, no video churn, no perf sampling */
   var clamp = function(v,a,b){ return Math.min(b, Math.max(a, v)); };
   var lerp = function(a,b,t){ return a + (b-a)*t; };
   var smoother = function(t){ t = clamp(t,0,1); return t*t*t*(t*(t*6-15)+10); };
@@ -2377,6 +2480,12 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
   var vidKey = "";
   function ensureLoaded(i, eager){
     var v = videos[i], want = v.getAttribute("data-src");
+    if (v._blobUrl){ /* downloaded at boot: play from memory, never the network */
+      if (v.getAttribute("src") !== v._blobUrl){
+        v.preload = "auto"; v.src = v._blobUrl; v.load();
+      }
+      return;
+    }
     if (v.getAttribute("src") !== want){
       /* only the playing / destination video downloads eagerly;
          neighbours sit at metadata so they never steal bandwidth
@@ -2443,6 +2552,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     }, 900);
   }
   function updateVideos(force){
+    if (booting) return; /* the boot loader owns the videos until entry */
     var dest = (glide && glide.to >= 0) ? clamp(Math.round(glide.to), 0, 6)
       : pendingGlide !== null ? pendingGlide
       : (snapTo !== null && snapTo >= 0) ? clamp(Math.round(snapTo), 0, 6) : -1;
@@ -2630,6 +2740,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
   var wheelSnapTimer = null, wheelBaseF = null;
   addEventListener("wheel", function(e){
     e.preventDefault();
+    if (booting) return;
     var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     if (e.deltaMode === 1) d *= 33;
     else if (e.deltaMode === 2) d *= VH;
@@ -2660,7 +2771,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
   var lastPX = 0, lastPY = 0, lastPT = 0, vel = 0;
   var downX = 0, downY = 0, downT = 0, dragStartF = 0, startX = 0, startY = 0;
   stage.addEventListener("pointerdown", function(e){
-    if (activePointer !== null) return; /* one finger owns the gesture */
+    if (booting || activePointer !== null) return; /* one finger owns the gesture */
     activePointer = e.pointerId;
     dragging = true; dragActive = false; dragMoved = 0; vel = 0; momentum = 0;
     lastPX = e.clientX; lastPY = e.clientY; lastPT = performance.now();
@@ -3105,6 +3216,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
      only a cold first jump ever waits, and the current screen —
      text included — simply holds until the switch starts. */
   function glideTo(to){
+    if (booting) return;
     if (pendingGlide !== null){ pendingGlide = null; clearTimeout(pendingTimer); }
     if (!reduced && to >= 0 && to <= 6 && !document.hidden
         && videos[to].readyState < 2){
@@ -3349,6 +3461,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
   }
 
   addEventListener("keydown", function(e){
+    if (booting) return; /* Tab still reaches the gate's own buttons */
     if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") advance();
     else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") glideBack();
     else if ((e.key === " " || e.key === "Enter")
@@ -3530,6 +3643,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
   var lastAppliedF = null, lastSnowT = 0, travelling = false;
   function frame(now){
     requestAnimationFrame(frame);
+    if (booting){ last = now; return; }
     tick++;
     if (document.hidden){ last = now; return; }
     var rawDt = now - last;
@@ -3710,6 +3824,310 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     waterFilter.frequency.setTargetAtTime(150 + smoothLight * 780, AC.currentTime, 0.4);
   }
 
+  /* ---------- boot preload: download everything before entry ----------
+     Every video, image and font is fetched up front behind the gate,
+     with progress counted in real bytes. Videos are kept as in-memory
+     blobs and handed to their elements, so travel afterwards touches
+     no network at all; each loop is then played briefly in turn so
+     its decoder is warm before it is ever seen. A failed item retries
+     once, then the gate offers a re-download or entry anyway (the
+     missing piece loads on the way, as before). Skipping early keeps
+     the download running in the background. Reduced motion skips the
+     videos entirely — posters only, as everywhere else. */
+  var bootEl = document.getElementById("boot"),
+      bootTitle = document.getElementById("bootTitle"),
+      bootSub = document.getElementById("bootSub"),
+      bootPct = document.getElementById("bootPct"),
+      bootPhase = document.getElementById("bootPhase"),
+      bootBar = document.getElementById("bootBar"),
+      bootFill = document.getElementById("bootFill"),
+      bootNow = document.getElementById("bootNow"),
+      bootMB = document.getElementById("bootMB"),
+      bootRetry = document.getElementById("bootRetry"),
+      bootSkip = document.getElementById("bootSkip"),
+      bootDots = Array.prototype.slice.call(
+        bootEl.querySelectorAll(".boot-creatures span"));
+  /* bytes are the real asset sizes, so % and MB are measured, not
+     estimated; update them if an asset is ever replaced */
+  var BOOT_ITEMS = [
+    { url:"assets/intro-sea.webp", bytes:135394,  kind:"image" },
+    { url:"assets/explore-underwater.webp", bytes:113122,  kind:"image" },
+    { url:"assets/poster-anomalocaris.webp", bytes:120704,  kind:"image" },
+    { url:"assets/poster-dunkleosteus.webp", bytes:57266,   kind:"image" },
+    { url:"assets/poster-helicoprion.webp", bytes:36376,   kind:"image" },
+    { url:"assets/poster-pliosaurus.webp", bytes:55116,   kind:"image" },
+    { url:"assets/poster-mosasaurus.webp", bytes:104672,  kind:"image" },
+    { url:"assets/poster-megalodon.webp", bytes:27590,   kind:"image" },
+    { url:"assets/poster-orca.webp", bytes:46326,   kind:"image" },
+    { url:"assets/abyss-serif-400-500.woff2", bytes:102492,  kind:"font" },
+    { url:"assets/abyss-serif-600-900.woff2", bytes:105360,  kind:"font" },
+    { url:"assets/abyss-latin-italic-400-500.woff2", bytes:15248,   kind:"font" },
+    { url:"assets/abyss-latin-italic-600-900.woff2", bytes:14824, kind:"font" },
+    { url:"assets/abyss-mono-400-500.woff2", bytes:11936,   kind:"font" },
+    { url:"assets/abyss-mono-600-900.woff2", bytes:12064,   kind:"font" },
+    { url:"assets/video-anomalocaris.mp4", bytes:837692, kind:"video", idx:0 },
+    { url:"assets/video-dunkleosteus.mp4", bytes:546320, kind:"video", idx:1 },
+    { url:"assets/video-helicoprion.mp4", bytes:238690,  kind:"video", idx:2 },
+    { url:"assets/video-pliosaurus.mp4", bytes:516415, kind:"video", idx:3 },
+    { url:"assets/video-mosasaurus.mp4", bytes:706520, kind:"video", idx:4 },
+    { url:"assets/video-megalodon.mp4", bytes:385795, kind:"video", idx:5 },
+    { url:"assets/video-orca.mp4", bytes:744202, kind:"video", idx:6 }
+  ];
+  if (reduced) BOOT_ITEMS = BOOT_ITEMS.filter(function(it){ return it.kind !== "video"; });
+  var bootTotal = 0;
+  BOOT_ITEMS.forEach(function(it){ bootTotal += it.bytes; });
+  var bootGot = 0, bootDoneItems = 0, bootFailures = 0,
+      bootPrimeFrac = 0, bootComplete = false, bootCancelled = false,
+      bootLastRender = 0, bootSkipTimer = null;
+  function renderBoot(force){
+    var now = performance.now();
+    if (!force && now - bootLastRender < 80) return;
+    bootLastRender = now;
+    var frac = bootTotal ? clamp(bootGot / bootTotal, 0, 1) : 1;
+    /* download is 92% of the bar; warming the seven decoders is the rest */
+    var overall = reduced ? frac : frac * 0.92 + bootPrimeFrac * 0.08;
+    var pct = bootComplete ? 100 : Math.min(99, Math.floor(overall * 100));
+    bootPct.innerHTML = pct + "<small>%</small>";
+    bootFill.style.transform = "scaleX(" + (bootComplete ? 1 : overall) + ")";
+    bootBar.setAttribute("aria-valuenow", pct);
+    bootMB.textContent = (Math.min(bootGot, bootTotal) / 1e6).toFixed(1)
+      + " / " + (bootTotal / 1e6).toFixed(1) + " MB";
+    bootNow.textContent = "已完成 " + (bootDoneItems - bootFailures)
+      + " / " + BOOT_ITEMS.length + " 项";
+  }
+  function finishBoot(skipped){
+    if (!booting) return;
+    booting = false;
+    bootCancelled = !!skipped;
+    clearTimeout(bootSkipTimer);
+    stage.removeAttribute("inert");
+    bootEl.classList.add("done");
+    setTimeout(function(){
+      if (bootEl.parentNode) bootEl.parentNode.removeChild(bootEl);
+    }, 750);
+    vidKey = ""; updateVideos(true); /* normal neighbour logic resumes */
+  }
+  function failBoot(){
+    bootPhase.textContent = "下载未完成";
+    bootTitle.textContent = "有几项没下载下来";
+    bootSub.textContent = "网络可能不太稳。可以重新下载，或先进入——没下完的画面会在滑动时补下。";
+    bootRetry.hidden = false;
+    bootSkip.hidden = false;
+    bootSkip.textContent = "先进入";
+    renderBoot(true);
+  }
+  function completeBoot(){
+    if (bootCancelled) return;
+    if (bootFailures > 0){ failBoot(); return; }
+    bootComplete = true;
+    clearTimeout(bootSkipTimer);
+    bootSkip.hidden = true; /* nothing left to skip: it is all here */
+    bootRetry.hidden = true;
+    bootPhase.textContent = "准备完成";
+    renderBoot(true);
+    setTimeout(function(){ finishBoot(false); }, reduced ? 60 : 450);
+  }
+  function primeBootVideo(i){
+    return new Promise(function(resolve){
+      var v = videos[i];
+      if (reduced || bootCancelled || document.hidden
+          || (!v._blobUrl && !v.getAttribute("src"))){ resolve(); return; }
+      var settled = false;
+      function done(){
+        if (settled) return;
+        settled = true;
+        v._primed = true; /* schedulePrimes will not redo this decoder */
+        if (!v._wantPlay) v.pause();
+        resolve();
+      }
+      v.addEventListener("playing", function h(){
+        v.removeEventListener("playing", h);
+        setTimeout(done, 140); /* a few real frames through the decoder */
+      });
+      var pr = v.play();
+      if (pr && pr.catch) pr.catch(function(){ setTimeout(done, 60); });
+      setTimeout(done, 750); /* never let one loop hold the gate */
+    });
+  }
+  function primeAllBoot(){
+    if (reduced){ bootPrimeFrac = 1; completeBoot(); return; }
+    bootPhase.textContent = "正在预热画面…";
+    renderBoot(true);
+    var i = 0;
+    (function next(){
+      if (bootCancelled) return;
+      if (i >= videos.length){
+        bootPrimeFrac = 1; renderBoot(true); completeBoot(); return;
+      }
+      primeBootVideo(i++).then(function(){
+        bootPrimeFrac = i / videos.length;
+        renderBoot(true);
+        next();
+      });
+    })();
+  }
+  function adoptBootVideo(item, blob){
+    var v = videos[item.idx];
+    /* the reader skipped ahead and this loop is already playing off
+       the network/cache: never swap its source underneath them */
+    if (v.getAttribute("src") && !v.paused) return;
+    var url = URL.createObjectURL(blob);
+    v._blobUrl = url;
+    v.preload = "auto";
+    v.src = url;
+    v.load();
+    v.addEventListener("error", function(){
+      if (v._blobUrl === url){ /* blob refused: fall back to the file */
+        v._blobUrl = null;
+        v.src = v.getAttribute("data-src");
+        v.load();
+      }
+    });
+    bootDots[item.idx].classList.add("on");
+  }
+  function decodeBootImage(url){
+    return new Promise(function(resolve){
+      var im = new Image();
+      im.src = url; /* from cache now: this warms the decoder/raster */
+      if (im.decode) im.decode().then(resolve, resolve);
+      else { im.onload = resolve; im.onerror = resolve; }
+      setTimeout(resolve, 900);
+    });
+  }
+  function fetchBootItem(item, attempt){
+    item.got = 0;
+    return fetch(item.url).then(function(res){
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      if (res.body && res.body.getReader){
+        var reader = res.body.getReader(), chunks = [];
+        return (function read(){
+          return reader.read().then(function(r){
+            if (r.done)
+              return new Blob(chunks,
+                { type: res.headers.get("content-type") || "" });
+            chunks.push(r.value);
+            item.got += r.value.length;
+            bootGot += r.value.length;
+            renderBoot();
+            return read();
+          });
+        })();
+      }
+      return res.blob().then(function(blob){
+        item.got = blob.size;
+        bootGot += blob.size;
+        renderBoot();
+        return blob;
+      });
+    }).then(function(blob){
+      bootGot += item.bytes - item.got; /* settle to the manifest size */
+      item.got = item.bytes;
+      if (item.kind === "video") adoptBootVideo(item, blob);
+      bootDoneItems++;
+      renderBoot(true);
+      if (item.kind === "image") return decodeBootImage(item.url);
+    }).catch(function(){
+      bootGot -= item.got;
+      item.got = 0;
+      renderBoot(true);
+      if (attempt < 1 && !bootCancelled)
+        return new Promise(function(r){ setTimeout(r, 650); })
+          .then(function(){ return fetchBootItem(item, attempt + 1); });
+      bootFailures++;
+      bootDoneItems++;
+      renderBoot(true);
+    });
+  }
+  function settleBootFonts(){
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var loads = ['400 32px "Abyss Serif"', '900 32px "Abyss Serif"',
+      'italic 400 32px "Abyss Latin"', 'italic 900 32px "Abyss Latin"',
+      '400 32px "Abyss Mono"', '700 32px "Abyss Mono"']
+      .map(function(f){
+        return document.fonts.load(f, "深渊纪元Abyss0123")
+          .catch(function(){});
+      });
+    return Promise.race([Promise.all(loads),
+      new Promise(function(r){ setTimeout(r, 1600); })]);
+  }
+  function bootViaElements(){
+    /* file:// (the double-clicked local copy): fetch is blocked, so
+       load through the elements and read their real buffered share */
+    bootPhase.textContent = "正在读取本地画面…";
+    var videoItems = BOOT_ITEMS.filter(function(it){ return it.kind === "video"; });
+    var stillBytes = 0, stillCount = 0;
+    BOOT_ITEMS.forEach(function(it){
+      if (it.kind !== "video"){ stillBytes += it.bytes; stillCount++; }
+    });
+    var stillDone = false;
+    Promise.all(BOOT_ITEMS.filter(function(it){ return it.kind === "image"; })
+      .map(function(it){ return decodeBootImage(it.url); }))
+      .then(settleBootFonts)
+      .then(function(){ stillDone = true; });
+    if (!reduced) videos.forEach(function(v){
+      v.preload = "auto";
+      v.src = v.getAttribute("data-src");
+      v.load();
+    });
+    var t0 = performance.now();
+    (function poll(){
+      if (bootCancelled) return;
+      var got = stillDone ? stillBytes : 0, ready = 0;
+      videoItems.forEach(function(item){
+        var v = videos[item.idx], ratio = 0;
+        try {
+          if (v.duration && v.buffered.length)
+            ratio = clamp(v.buffered.end(v.buffered.length - 1) / v.duration, 0, 1);
+        } catch (err) {}
+        if (v.readyState >= 3) ratio = Math.max(ratio, 0.98);
+        if (ratio >= 0.98){ ready++; bootDots[item.idx].classList.add("on"); }
+        got += item.bytes * ratio;
+      });
+      bootGot = got;
+      bootDoneItems = (stillDone ? stillCount : 0) + ready;
+      renderBoot(true);
+      if (stillDone && ready >= videoItems.length){
+        bootGot = bootTotal;
+        bootDoneItems = BOOT_ITEMS.length;
+        primeAllBoot();
+        return;
+      }
+      if (performance.now() - t0 > 20000){ primeAllBoot(); return; }
+      setTimeout(poll, 200);
+    })();
+  }
+  function startBoot(){
+    window.__bootStarted = true;
+    clearTimeout(window.__bootWatch);
+    if (reduced){
+      bootEl.classList.add("no-video");
+      bootSub.textContent = "图片和字体全部下完才进入，之后滑动不再等网络。";
+    }
+    renderBoot(true);
+    /* a slow link earns an early way in; skipping keeps downloading */
+    var conn = navigator.connection;
+    var skipDelay = (conn && /2g/.test(conn.effectiveType || "")) ? 4000 : 10000;
+    bootSkipTimer = setTimeout(function(){
+      if (booting && bootRetry.hidden) bootSkip.hidden = false;
+    }, skipDelay);
+    bootSkip.addEventListener("click", function(){ finishBoot(true); });
+    bootRetry.addEventListener("click", function(){ location.reload(); });
+    if (!window.fetch || location.protocol === "file:"){
+      bootViaElements();
+      return;
+    }
+    bootPhase.textContent = "正在下载…";
+    var queue = BOOT_ITEMS.slice();
+    function worker(){
+      var item = queue.shift();
+      if (!item) return Promise.resolve();
+      return fetchBootItem(item, 0).then(worker);
+    }
+    Promise.all([worker(), worker(), worker(), worker()])
+      .then(settleBootFonts)
+      .then(primeAllBoot);
+  }
+
   layout();
   applyFrame();
   applyIntro();
@@ -3719,6 +4137,7 @@ body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
     document.fonts.ready.then(function(){ layout(); lastAppliedF = null; applyFrame(); });
   updateVideos(true);
   requestAnimationFrame(frame);
+  startBoot();
 
   var resizeTimer = null;
   addEventListener("resize", function(){
