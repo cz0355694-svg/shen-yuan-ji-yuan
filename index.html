@@ -1,0 +1,3666 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="五亿年间，六个时代的海洋顶级掠食者依次登场——从寒武纪的奇虾，到今天的虎鲸。按时间与水层，潜入深渊纪元。">
+<meta name="theme-color" content="#04141f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="深渊纪元 · 时间 × 深度">
+<meta property="og:description" content="五亿年间，海洋的王座从未空缺，只是坐上去的从来不是同一种生命。">
+<meta property="og:image" content="assets/intro-sea.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="128x128" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preload" as="image" href="assets/intro-sea.webp">
+<link rel="preload" as="image" href="assets/explore-underwater.webp">
+<link rel="preload" as="image" href="assets/poster-anomalocaris.webp">
+<link rel="preload" as="font" type="font/woff2" href="assets/abyss-serif-600-900.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/abyss-serif-400-500.woff2" crossorigin>
+<title>深渊纪元 · 时间 × 深度</title>
+<style>
+/* local subset fonts (Noto Serif CJK SC / Liberation, OFL): no webfont
+   request, so type is identical offline and on slow networks; system
+   serif/mono stacks remain as fallback for any glyph outside the subset */
+@font-face{font-family:"Abyss Serif";src:url(assets/abyss-serif-400-500.woff2) format("woff2");
+  font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:"Abyss Serif";src:url(assets/abyss-serif-600-900.woff2) format("woff2");
+  font-weight:600 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Abyss Latin";src:url(assets/abyss-latin-italic-400-500.woff2) format("woff2");
+  font-weight:400 500;font-style:italic;font-display:swap}
+@font-face{font-family:"Abyss Latin";src:url(assets/abyss-latin-italic-600-900.woff2) format("woff2");
+  font-weight:600 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Abyss Mono";src:url(assets/abyss-mono-400-500.woff2) format("woff2");
+  font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:"Abyss Mono";src:url(assets/abyss-mono-600-900.woff2) format("woff2");
+  font-weight:600 900;font-style:normal;font-display:swap}
+:root{
+  --ink:#eef6f2;
+  --ink-dim:rgba(238,246,242,.78);
+  --ink-faint:rgba(238,246,242,.52);
+  --line:rgba(238,246,242,.28);
+  --accent:#ffd98a;
+  --serif:"Abyss Serif","Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --latin:"Abyss Latin","Abyss Serif","Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --mono:"Abyss Mono","Abyss Serif","IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:#04141f;color:var(--ink);font-family:var(--serif);
+  overflow:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(255,217,138,.4)}
+.nb{white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+/* era colour system: one hue per age, carried by number, chip, age
+   span, silhouette, depth point and timeline node */
+.station[data-i="0"]{--era:#6fd3c5}
+.station[data-i="1"]{--era:#82aedd}
+.station[data-i="2"]{--era:#b7a6e8}
+.station[data-i="3"]{--era:#93d67e}
+.station[data-i="4"]{--era:#eab45c}
+.station[data-i="5"]{--era:#ef8a6d}
+.station[data-i="6"]{--era:#9fe3ff}
+
+/* horizontal swipe / drag / wheel drives the camera right along the chart */
+.stage{position:fixed;inset:0;height:100svh;overflow:hidden;background:#04283f;
+  touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage.dragging{cursor:grabbing}
+
+/* ---------- one continuous ocean ----------
+   Each station's sea layer is built from colours sampled at that
+   video's own edges and corners (top-centre sun glow, four corners,
+   left/right mid-water, bottom), each colour extending outward in
+   its own direction and melting into its neighbours over a wide
+   radial falloff — never one flat colour. Travelling cross-fades
+   the layers, so the water itself slowly becomes the next station's
+   water; the video's wide feathered edge dissolves into it. */
+#seaBg{position:absolute;inset:-4%;z-index:0;pointer-events:none;contain:paint;
+  backface-visibility:hidden;
+  animation:seaDrift 34s ease-in-out infinite alternate;will-change:transform}
+@keyframes seaDrift{
+  from{transform:translate3d(-0.7%,-0.5%,0) scale(1.015)}
+  to{transform:translate3d(0.7%,0.6%,0) scale(1.045)}
+}
+.sea-layer{position:absolute;inset:0;opacity:0;pointer-events:none;visibility:hidden;
+  transform:translateZ(0);backface-visibility:hidden;contain:paint;
+  background:
+    radial-gradient(ellipse 78% 56% at 50% -14%, var(--tc) 0%, transparent 64%),
+    radial-gradient(ellipse 62% 62% at -10% -10%, var(--tl) 0%, transparent 68%),
+    radial-gradient(ellipse 62% 62% at 110% -10%, var(--tr) 0%, transparent 68%),
+    radial-gradient(ellipse 56% 74% at -12% 50%, var(--ml) 0%, transparent 68%),
+    radial-gradient(ellipse 56% 74% at 112% 50%, var(--mr) 0%, transparent 68%),
+    radial-gradient(ellipse 62% 62% at -10% 110%, var(--bl) 0%, transparent 68%),
+    radial-gradient(ellipse 78% 56% at 50% 114%, var(--bc) 0%, transparent 64%),
+    radial-gradient(ellipse 62% 62% at 110% 110%, var(--br) 0%, transparent 68%),
+    linear-gradient(180deg, var(--tl) 0%, var(--ml) 52%, var(--bl) 100%)}
+/* the base sea and two layers each side stay promoted and
+   rasterised, so the next sea is already painted (at opacity 0,
+   or under the opaque base) long before the cross-fade reaches
+   it — promotion never lands mid-switch as a hitch or a flash */
+.sea-layer.sea-on{visibility:visible;will-change:opacity}
+/* nothing parks while travelling: every glow, shaft and caustic
+   pool keeps its slow continuous drift through a switch, so no
+   layer ever freezes mid-pose and restarts on arrival — that
+   stop/start was reading as flicker on the first two screens. */
+/* volumetric light: soft shafts slanting down, fading with depth */
+.rays{position:absolute;inset:-6% -10%;z-index:21;pointer-events:none;contain:paint;
+  opacity:.62;backface-visibility:hidden;
+  background:repeating-linear-gradient(100deg,
+    transparent 0 110px, rgba(205,232,250,.045) 140px 185px,
+    transparent 225px 330px, rgba(205,232,250,.03) 355px 385px,
+    transparent 420px);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 42%,transparent 78%);
+  mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 42%,transparent 78%);
+  animation:raySway 34s ease-in-out infinite alternate}
+@keyframes raySway{
+  from{transform:translate3d(-.8%,0,0) rotate(-.2deg)}
+  to{transform:translate3d(.8%,0,0) rotate(.2deg)}
+}
+/* irregular bubbles + marine snow + the pointer's water wake,
+   drawn on one canvas above the water; never intercepts input */
+#snow{position:absolute;inset:0;z-index:22;pointer-events:none;transform:translateZ(0)}
+
+/* ---------- the chart world (pans horizontally) ---------- */
+.world{position:absolute;inset:0}
+#chart{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;will-change:opacity}
+#chart .node{transition:r .35s ease,fill .35s ease,stroke .35s ease}
+
+.station{position:absolute;top:0;height:100%;pointer-events:none}
+/* Original full-frame loop videos, no cut-out. The frame is held in
+   the centre band (68vw, height-capped) so the four narration zones
+   live entirely in the side bands: text never enters the frame at
+   all, so no head, tail, fin or appendage can ever slide under a
+   word, however the animal moves. Verified against multi-frame
+   contact sheets of every loop: creatures fill their frames
+   (union bounds reach within ~2% of the frame edges), which is
+   why the guarantee is geometric — zones end where the frame
+   begins, with the creature's own edge inset as extra clearance
+   over the plate's small parallax drift. The mask is a wide, slow
+   feather: the frame's edge colours melt into the matching sea
+   layer behind it, so there is no seam and no frame — one ocean. */
+.plate{position:absolute;left:50%;width:min(74vw,132svh);z-index:1;margin:0;
+  transform:translate(-50%,-50%);backface-visibility:hidden}
+/* near stations get their own compositor layers before they are
+   seen, so opacity/transform during a switch never re-rasters
+   the masked video or the four text zones */
+.station.near .plate{will-change:transform,opacity}
+.station.near .copy{will-change:opacity}
+.plate .media{position:relative;z-index:1;width:100%;aspect-ratio:16/9;background:none;
+  animation:waterFloat 11s ease-in-out infinite alternate;will-change:transform;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.32) 3.5%,rgba(0,0,0,.68) 6.5%,#000 11%,#000 89%,rgba(0,0,0,.68) 93.5%,rgba(0,0,0,.32) 96.5%,transparent 100%),linear-gradient(180deg,transparent 0,rgba(0,0,0,.3) 4.5%,rgba(0,0,0,.66) 8.5%,#000 14%,#000 86%,rgba(0,0,0,.66) 91.5%,rgba(0,0,0,.3) 95.5%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.32) 3.5%,rgba(0,0,0,.68) 6.5%,#000 11%,#000 89%,rgba(0,0,0,.68) 93.5%,rgba(0,0,0,.32) 96.5%,transparent 100%),linear-gradient(180deg,transparent 0,rgba(0,0,0,.3) 4.5%,rgba(0,0,0,.66) 8.5%,#000 14%,#000 86%,rgba(0,0,0,.66) 91.5%,rgba(0,0,0,.3) 95.5%,transparent 100%);
+  mask-composite:intersect}
+.station[data-i="1"] .media{animation-delay:-2.4s}
+.station[data-i="2"] .media{animation-delay:-5.1s}
+.station[data-i="3"] .media{animation-delay:-1.3s}
+.station[data-i="4"] .media{animation-delay:-7.6s}
+.station[data-i="5"] .media{animation-delay:-3.8s}
+.station[data-i="6"] .media{animation-delay:-9.2s}
+@keyframes waterFloat{
+  from{transform:translate3d(0,-4px,0) rotate(-.12deg)}
+  to{transform:translate3d(0,5px,0) rotate(.12deg)}
+}
+/* the poster is a real image under the video, not the video's
+   poster attribute: the video starts transparent and fades in
+   over the identical first frame only once it is actually
+   playing, so a cold decoder, a dynamic src assignment or a
+   recreated compositor layer can never flash black, white or a
+   mismatched still — worst case the poster simply holds. */
+.plate .media .poster-img,.plate .media .creature{position:absolute;inset:0;
+  width:100%;height:100%;object-fit:cover;object-position:center;
+  border:0;border-radius:0;outline:none;display:block;
+  transform:translateZ(0);backface-visibility:hidden}
+.plate .media .creature{opacity:0;transition:opacity .35s ease}
+.plate .media .creature.is-playing{opacity:1}
+.ph .ghost{font-size:clamp(170px,24vw,320px);font-weight:900;line-height:1;
+  color:rgba(238,246,242,.13)}
+.ph .ph-la{position:absolute;left:0;right:0;bottom:16%;text-align:center;
+  font-family:var(--latin);font-style:italic;font-weight:500;
+  font-size:clamp(22px,2.6vw,36px);letter-spacing:.08em;color:rgba(238,246,242,.55)}
+/* Four narration zones fill the side bands around the animal,
+   which stays large and whole at centre. The copy column spans
+   94vw (3vw..97vw) and each zone is 13vw wide, so zone edges meet
+   the frame edges (16vw / 84vw) exactly and never cross them:
+   zero text over the creature, in any frame of any loop.
+   No boxes, no card plates: only type, hairlines, ticks, bars
+   and dots over the water.
+   TL name/latin/era · TR body-length chart · BL detailed facts ·
+   BR depth scale + voice line. */
+.copy{position:absolute;z-index:3;left:0;width:100vw;height:100svh;contain:layout style;
+  text-shadow:0 1px 18px rgba(0,8,16,.95),0 0 6px rgba(0,8,16,.8)}
+.copy .q{position:absolute}
+/* museum label system: TL number/name/age, TR length silhouettes,
+   BL facts, BR depth, voice as caption under the exhibit. Zones end
+   where the 74vw frame begins (13vw / 87vw) or sit in the water
+   above/below it, so type never crosses the animal. */
+.copy .q-tl{left:52px;top:12.5svh;width:min(8.8vw,205px)}
+.copy .q-tr{right:2.4vw;top:12.5svh;width:min(10.2vw,225px)}
+.copy .q-bl{left:52px;bottom:15svh;width:min(8.8vw,205px)}
+.copy .q-br{right:2.4vw;bottom:13.5svh;width:min(10.2vw,225px)}
+.copy .q-voice{left:50%;transform:translateX(-50%);width:min(600px,46vw);
+  bottom:calc(11svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  text-align:center}
+.q-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;color:var(--era,var(--accent))}
+.no-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.copy .no{font-family:var(--mono);font-size:clamp(24px,2.1vw,34px);font-weight:500;
+  line-height:1;color:var(--era,var(--accent));font-variant-numeric:tabular-nums}
+.copy .no small{font-size:11px;color:var(--ink-faint);margin-left:3px;letter-spacing:.08em}
+.copy .no-word{font-family:var(--serif);font-size:19px;font-weight:900;letter-spacing:.3em}
+.era-chip{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--ink-dim);
+  white-space:nowrap}
+.era-chip i{display:inline-block;width:7px;height:7px;background:var(--era,var(--accent));
+  margin-right:7px}
+.copy h2{margin:10px 0 0;font-size:clamp(32px,2.85vw,50px);font-weight:900;
+  letter-spacing:.02em;line-height:1.08;}
+.copy .la{font-family:var(--latin);font-style:italic;font-weight:500;
+  font-size:clamp(15px,1.18vw,22px);color:rgba(238,246,242,.94);margin-top:5px;line-height:1.3}
+/* TR: body length as hero number + all seven silhouettes (and a
+   1.7 m human) drawn at one true scale, current station lit in its
+   era colour. The 0.36 m Anomalocaris is honestly a dot. */
+.len-big{font-family:var(--mono);font-size:clamp(28px,2.5vw,40px);font-weight:500;
+  line-height:1.12;margin-top:5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.len-big small{font-size:12px;color:var(--ink-dim);margin-left:5px;letter-spacing:.06em}
+.len-note{font-family:var(--mono);font-size:10px;letter-spacing:.1em;line-height:1.65;
+  color:rgba(238,246,242,.85);margin-top:3px}
+.sil-col{margin-top:12px;border-top:1px solid rgba(238,246,242,.22);padding-top:6px}
+.sil-row{height:clamp(30px,5.2svh,52px);display:flex;flex-direction:column;justify-content:center;
+  border-bottom:1px solid rgba(238,246,242,.07)}
+.sil-row:last-child{border-bottom:0}
+.sil-lab{display:flex;justify-content:space-between;align-items:baseline;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:rgba(238,246,242,.58)}
+.sil-lab .sv{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sil-track{height:calc(clamp(30px,5.2svh,52px) - 17px);display:flex;align-items:center}
+.sil-track svg{display:block;height:100%;width:auto;max-width:100%;
+  color:rgba(238,246,242,.36)}
+.sil-dot{display:block;width:4px;height:4px;border-radius:50%;
+  background:rgba(238,246,242,.5)}
+.sil-row.on .sil-lab{color:var(--ink)}
+.sil-row.on .sil-lab .sn{color:var(--era,var(--accent))}
+.sil-row.on .sil-track svg{color:var(--era,var(--accent))}
+.sil-row.on .sil-dot{background:var(--era,var(--accent));
+  box-shadow:0 0 0 4px rgba(238,246,242,.14)}
+.sil-cap{font-family:var(--mono);font-size:9px;letter-spacing:.16em;
+  color:rgba(238,246,242,.6);margin-top:7px}
+/* TL age block: hero number + species span on a 520 Myr bar */
+.ageviz{margin-top:15px;border-top:1px solid rgba(238,246,242,.22);padding-top:11px}
+.age-big{font-family:var(--mono);font-size:clamp(25px,2.15vw,36px);font-weight:500;
+  line-height:1.12;margin-top:4px;font-variant-numeric:tabular-nums}
+.age-big small{font-size:11px;color:var(--ink-dim);margin-left:5px;letter-spacing:.08em}
+.age-big.word{font-family:var(--serif);font-weight:900;letter-spacing:.14em}
+.age-range{font-family:var(--mono);font-size:10px;letter-spacing:.06em;line-height:1.65;
+  color:rgba(238,246,242,.85);margin-top:3px}
+.age-bar{position:relative;height:22px;margin-top:11px}
+.age-bar .ab-track{position:absolute;left:0;right:0;top:3px;height:2px;
+  background:rgba(238,246,242,.18)}
+.age-bar .ab-seg{position:absolute;top:3px;height:2px;min-width:3px;
+  background:var(--era,var(--accent))}
+.age-bar .ab-dot{position:absolute;top:4px;width:7px;height:7px;border-radius:50%;
+  background:var(--era,var(--accent));transform:translate(-50%,-50%)}
+.age-bar .ab-tick{position:absolute;top:0;width:1px;height:8px;background:rgba(238,246,242,.38)}
+.age-bar .ab-lab{position:absolute;top:11px;transform:translateX(-50%);
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;color:rgba(238,246,242,.62);
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+/* BL: detailed facts, hairline-ruled */
+.copy .facts p{margin:0;padding:10px 0;text-wrap:pretty;border-top:1px solid rgba(238,246,242,.16);
+  font-size:clamp(12.5px,.92vw,14.5px);line-height:1.8;color:rgba(238,246,242,.94)}
+.copy .facts p:first-child{border-top:0;padding-top:0}
+.copy .facts p:last-child{padding-bottom:0}
+.copy .facts span{font-family:var(--mono);font-size:10px;letter-spacing:.22em;
+  color:var(--era,var(--accent));margin-right:8px}
+/* BR: depth hero number + position on a 0–200 m mini bar; the fixed
+   left axis carries the continuous scale and travelling marker */
+.d-big{font-family:var(--mono);font-size:clamp(28px,2.5vw,40px);font-weight:500;
+  line-height:1.12;margin-top:5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.d-big small{font-size:12px;color:var(--ink-dim);margin-left:5px;letter-spacing:.06em}
+.d-note{font-family:var(--mono);font-size:10px;letter-spacing:.08em;line-height:1.65;
+  color:rgba(238,246,242,.85);margin-top:3px}
+.d-bar{position:relative;height:22px;margin-top:11px}
+.d-bar .db-track{position:absolute;left:0;right:0;top:3px;height:2px;
+  background:rgba(238,246,242,.18)}
+.d-bar .db-fill{position:absolute;left:0;top:3px;height:2px;background:var(--era,var(--accent))}
+.d-bar .db-dot{position:absolute;top:4px;width:9px;height:9px;border-radius:50%;
+  background:var(--era,var(--accent));transform:translate(-50%,-50%);
+  box-shadow:0 0 0 4px rgba(238,246,242,.13)}
+.d-bar .db-lab{position:absolute;top:11px;font-family:var(--mono);font-size:8.5px;
+  letter-spacing:.06em;color:rgba(238,246,242,.62);white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.d-schematic{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;line-height:1.6;
+  color:rgba(238,246,242,.58);margin-top:5px}
+.copy .voice{margin:0;text-wrap:balance;font-size:clamp(15px,1.15vw,18px);line-height:1.55;color:var(--ink);
+  font-weight:600}
+.copy .voice::before{content:"";display:block;width:34px;height:1px;margin:0 auto 9px;
+  background:var(--era,var(--accent))}
+/* ---------- data-to-creature links ----------
+   Exactly three lines per station, each in its own water so no
+   two ever cross and none passes through the body: the weapon
+   leader curves from the facts through open water to a ring on
+   the part's edge, the body-length ruler floats in the clear
+   water above or below the animal spanning nose to tail, and
+   the depth line reaches from the depth block toward the water
+   beside the body. Paths are built in layout() from the real
+   zone/plate geometry, in era colour, 1px, with a dark underlay
+   so they hold over bright shallows. Each line grows (dash
+   offset) only after its own data part has locked in, so the
+   assembly reads data first, connection second; leaving retracts
+   every line at once, no delay, nothing queues. */
+.links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+  pointer-events:none}
+.links path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.links .lk{stroke-dasharray:100;stroke-dashoffset:100;
+  transition:stroke-dashoffset .38s ease}
+.station.revealed .links .lk{stroke-dashoffset:0;
+  transition:stroke-dashoffset var(--ldur,.8s) cubic-bezier(.45,0,.2,1);
+  transition-delay:var(--ld,0ms)}
+.links .lk-fade{opacity:0;transition:opacity .35s ease}
+.station.revealed .links .lk-fade{opacity:var(--lo,1);
+  transition:opacity .5s ease;transition-delay:var(--ld,0ms)}
+.links .lk-dot{opacity:0;transform:scale(.35);transform-box:fill-box;
+  transform-origin:center;transition:opacity .3s ease,transform .3s ease}
+.station.revealed .links .lk-dot{opacity:1;transform:scale(1);
+  transition:opacity .45s ease,transform .55s cubic-bezier(.16,1.4,.3,1);
+  transition-delay:var(--ld,0ms)}
+.links text{font-family:var(--mono);font-size:9px;letter-spacing:.08em;
+  fill:rgba(238,246,242,.9);stroke:rgba(0,10,18,.7);stroke-width:3px;
+  paint-order:stroke}
+/* ---------- staggered data reveal: parts assemble ----------
+   Travel is slow and the data arrives after the animal: each part
+   flies in from its own corner (name top-left, length top-right,
+   facts bottom-left, depth bottom-right, voice and timeline from
+   below), slightly oversized and out of focus, and locks into
+   place with a small overshoot, one after another ~200 ms apart.
+   Leaving sends every part back out to its corner, quickly and
+   without delay, so a rapid series of taps never queues
+   animations — interrupted transitions reverse from where they are. */
+.rv{opacity:0;
+  transform:translate(var(--rx,0px),var(--ry,16px)) scale(var(--rs,1.015));
+  transform-origin:var(--ro,50% 50%);
+  transition:opacity .42s ease,transform .42s cubic-bezier(.5,0,.8,.4),
+    border-color .42s ease;transition-delay:0ms}
+.revealed .rv{opacity:1;transform:translate(0,0) scale(1);
+  transition:opacity .7s ease,transform .9s cubic-bezier(.22,1,.36,1),
+    border-color .55s ease;
+  transition-delay:var(--rd,0ms)}
+/* hero parts arrive on opacity + a short glide only. No animated
+   blur: filter over shadowed type re-rasterises the glyphs every
+   frame and the edges shimmer — that was most of the text flicker
+   on screen 2. Once locked, nothing about the type moves again. */
+.station.near .rv-f,.explore-screen .rv-f{will-change:opacity,transform}
+.rv-tl{--rx:-38px;--ry:-20px;--ro:0 0}
+.rv-tr{--rx:38px;--ry:-20px;--ro:100% 0}
+.rv-bl{--rx:-38px;--ry:20px;--ro:0 100%}
+.rv-br{--rx:38px;--ry:20px;--ro:100% 100%}
+.rv-t{--rx:0px;--ry:-26px;--ro:50% 0}
+.rv-b{--rx:0px;--ry:26px;--ro:50% 100%}
+.rv-l{--rx:-44px;--ry:0px;--ro:0 50%}
+.rv-r{--rx:44px;--ry:0px;--ro:100% 50%}
+@media (max-width:760px), (orientation:portrait) and (max-width:1100px){
+  .rv-tl{--rx:-24px;--ry:-14px}
+  .rv-tr{--rx:24px;--ry:-14px}
+  .rv-bl{--rx:-24px;--ry:14px}
+  .rv-br{--rx:24px;--ry:14px}
+  .rv-l{--rx:-28px}
+  .rv-r{--rx:28px}
+}
+/* no lock flash: assembly brightness is the parts' own fade-in
+   and nothing else — a whole-label brightness pulse after arrival
+   read as flicker, so the assembled instrument just stays lit */
+.lenviz>.q-label{display:block}
+/* the silhouette column's hairline arrives with its rows, but the
+   column itself carries no opacity, so rows fade on their own */
+.copy .sil-col{border-top:1px solid transparent;
+  transition:border-top-color .55s ease;transition-delay:0ms}
+.station.revealed .copy .sil-col{border-top-color:rgba(238,246,242,.22);
+  transition-delay:var(--rd,0ms)}
+/* fixed chrome lives in the centre seam between the four zones */
+.brand{position:absolute;left:50%;transform:translateX(-50%);top:16px;z-index:7;
+  pointer-events:none;text-align:center;
+  text-shadow:0 1px 12px rgba(0,8,16,.95)}
+.brand .t{font-size:15px;font-weight:900;letter-spacing:.4em;text-indent:.4em}
+.brand::before,.brand::after{content:"";position:absolute;top:9px;width:72px;height:1px;
+  background:rgba(238,246,242,.32)}
+.brand::before{right:calc(100% + 20px)}
+.brand::after{left:calc(100% + 20px)}
+.brand .s{font-family:var(--mono);font-size:8.5px;letter-spacing:.34em;text-indent:.34em;color:var(--ink-faint);margin-top:2px}
+
+.readout{display:none;position:absolute;right:clamp(18px,3vw,40px);top:18px;z-index:7;
+  text-align:right;pointer-events:none;}
+.readout .era{font-size:clamp(19px,2.2vw,26px);font-weight:600;letter-spacing:.16em}
+.readout .rows{font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  color:var(--ink-dim);margin-top:5px;line-height:1.9}
+.readout .rows b{color:var(--accent);font-weight:500}
+
+/* museum register: corner labels, ticked hairline rules above and
+   below the exhibit band, fixed 0–200 m depth axis at the left edge
+   whose diamond marker travels continuously with the camera depth */
+.corner{position:absolute;z-index:7;top:22px;pointer-events:none;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;color:var(--ink-faint);
+  text-shadow:0 1px 10px rgba(0,8,16,.95);white-space:nowrap}
+.corner-tl{left:max(52px,calc(50vw - 898px))}
+.corner-tr{right:max(2.4vw,calc(50vw - 898px));text-align:right}
+.rule{position:absolute;z-index:6;left:max(52px,calc(50vw - 898px));
+  right:max(2.4vw,calc(50vw - 898px));height:7px;pointer-events:none;opacity:.55}
+.rule-top{top:10.6svh;
+  background:linear-gradient(180deg,rgba(238,246,242,.4) 0 1px,transparent 1px),
+    repeating-linear-gradient(90deg,rgba(238,246,242,.35) 0 1px,transparent 1px 72px);
+  background-size:100% 7px,100% 5px;background-repeat:no-repeat}
+.rule-bottom{bottom:calc(13.8svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:linear-gradient(0deg,rgba(238,246,242,.4) 0 1px,transparent 1px),
+    repeating-linear-gradient(90deg,rgba(238,246,242,.35) 0 1px,transparent 1px 72px);
+  background-size:100% 7px,100% 5px;background-repeat:no-repeat;background-position:0 100%,0 100%;
+  -webkit-mask-image:linear-gradient(90deg,#000 0 10%,transparent 12.5% 87.5%,#000 90%);
+  mask-image:linear-gradient(90deg,#000 0 10%,transparent 12.5% 87.5%,#000 90%)}
+#depthAxis{position:absolute;z-index:6;left:max(34px,calc(50vw - 916px));
+  top:15svh;height:68svh;width:0;pointer-events:none;
+  border-left:1px solid rgba(238,246,242,.34);
+  text-shadow:0 1px 10px rgba(0,8,16,.95)}
+#depthAxis .dt-label{position:absolute;right:9px;transform:translateY(-50%);
+  font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:rgba(238,246,242,.66);
+  white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+#depthAxis .dt-tick{position:absolute;left:0;width:7px;height:1px;background:rgba(238,246,242,.45)}
+#depthAxis .dt-minor{position:absolute;left:0;width:4px;height:1px;background:rgba(238,246,242,.28)}
+#depthAxis .axis-dot{position:absolute;left:0;width:5px;height:5px;border-radius:50%;
+  background:#0a2c3d;border:1px solid var(--dot,#eef6f2);transform:translate(-50%,-50%);
+  transition:width .35s ease,height .35s ease,background-color .35s ease}
+#depthAxis .axis-dot.on{width:9px;height:9px;background:var(--dot,#eef6f2)}
+#depthMarker{position:absolute;left:0;top:12.5%;z-index:2;transform:translate(-50%,-50%)}
+#depthMarker i{display:block;width:11px;height:11px;transform:rotate(45deg);
+  background:var(--accent);box-shadow:0 0 0 5px rgba(238,246,242,.13)}
+/* five-hundred-million-year register along the bottom: seven era
+   nodes, gradient fill in era colours, diamond marker travelling
+   continuously with the swipe */
+.axis-x{position:absolute;z-index:7;left:50%;transform:translateX(-50%);
+  width:min(64vw,1080px);
+  bottom:calc(7svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  pointer-events:none}
+.axis-x .track{position:relative;height:1px;background:rgba(238,246,242,.25)}
+.axis-x .fill{position:absolute;left:0;top:0;height:1px;width:100%;
+  background:linear-gradient(90deg,#6fd3c5 0%,#82aedd 16.7%,#b7a6e8 33.3%,
+    #93d67e 50%,#eab45c 66.7%,#ef8a6d 83.3%,#9fe3ff 100%);
+  transform:scaleX(0);transform-origin:0 50%;will-change:transform}
+.axis-x .dot{position:absolute;top:50%;width:7px;height:7px;border-radius:50%;
+  background:#0a2c3d;border:1px solid var(--dot,var(--ink-faint));transform:translate(-50%,-50%);
+  transition:width .35s ease,height .35s ease,background-color .35s ease,box-shadow .35s ease}
+.axis-x .dot.on{width:11px;height:11px;background:var(--dot,var(--accent));
+  border-color:var(--dot,var(--accent));box-shadow:0 0 0 5px rgba(238,246,242,.12)}
+.axis-x .dot span{position:absolute;bottom:11px;left:50%;transform:translateX(-50%);
+  font-size:13px;font-weight:600;letter-spacing:.14em;color:rgba(238,246,242,.72);
+  white-space:nowrap;text-shadow:0 1px 10px rgba(0,8,16,.98),0 0 4px rgba(0,8,16,.9);}
+.axis-x .dot.on span{color:var(--ink)}
+.axis-x .dot em{position:absolute;top:11px;left:50%;transform:translateX(-50%);
+  font-family:var(--mono);font-style:normal;font-size:8.5px;letter-spacing:.1em;
+  color:rgba(238,246,242,.58);white-space:nowrap;
+  text-shadow:0 1px 10px rgba(0,8,16,.98),0 0 4px rgba(0,8,16,.9);}
+.axis-x .dot.on em{color:rgba(238,246,242,.9)}
+#timeMarker{position:absolute;left:0;top:50%;width:9px;height:9px;z-index:2;
+  transform:translate(-50%,-50%) rotate(45deg);background:var(--accent);
+  box-shadow:0 0 0 4px rgba(238,246,242,.12);will-change:transform}
+.footnote{position:absolute;z-index:7;left:50%;transform:translateX(-50%);
+  width:min(64vw,1080px);pointer-events:none;display:flex;justify-content:space-between;gap:24px;
+  bottom:calc(1.7svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;line-height:1.6;
+  color:rgba(238,246,242,.72);text-shadow:0 1px 12px rgba(0,8,16,.98),0 0 5px rgba(0,8,16,.9);}
+.footnote .fn-r{text-align:right}
+/* ---------- the frame assembles last ----------
+   While travelling, the fixed register (brand, corner labels,
+   ticked rules, depth axis, bottom timeline) sits dim and slightly
+   displaced toward its own edge; when a station's data locks in,
+   the frame slides home piece by piece and the timeline locks
+   last. Departing releases it immediately, no delay. */
+.brand{transform:translateX(-50%) translateY(-16px);opacity:.4;
+  transition:transform .42s ease,opacity .42s ease}
+.corner-tl{transform:translate(-16px,-8px);opacity:.4;
+  transition:transform .42s ease,opacity .42s ease}
+.corner-tr{transform:translate(16px,-8px);opacity:.4;
+  transition:transform .42s ease,opacity .42s ease}
+.rule{transition:transform .42s ease,opacity .42s ease}
+.rule-top{transform:translateY(-9px);opacity:.2}
+.rule-bottom{transform:translateY(9px);opacity:.2}
+#depthAxis{transform:translateX(-18px);opacity:.42;
+  transition:transform .42s ease,opacity .42s ease}
+.axis-x{transform:translateX(-50%) translateY(16px);opacity:.42;
+  transition:transform .42s ease,opacity .42s ease}
+.footnote{transform:translateX(-50%) translateY(12px);opacity:.42;
+  transition:transform .42s ease,opacity .42s ease}
+.stage.assembled .brand{transform:translateX(-50%) translateY(0);opacity:1;
+  transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .55s ease;
+  transition-delay:1.15s}
+.stage.assembled .corner-tl,.stage.assembled .corner-tr{
+  transform:translate(0,0);opacity:1;
+  transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .55s ease;
+  transition-delay:1.22s}
+.stage.assembled .rule{transform:translateY(0);opacity:.55;
+  transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .55s ease;
+  transition-delay:1.3s}
+.stage.assembled #depthAxis{transform:translateX(0);opacity:1;
+  transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .55s ease;
+  transition-delay:1.38s}
+.stage.assembled .axis-x{transform:translateX(-50%) translateY(0);opacity:1;
+  transition:transform .8s cubic-bezier(.22,1,.36,1),opacity .55s ease;
+  transition-delay:1.6s}
+.stage.assembled .footnote{transform:translateX(-50%) translateY(0);opacity:1;
+  transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .55s ease;
+  transition-delay:1.72s}
+/* retired: the next button already says where a tap goes, and a
+   centred hint line could drift over a low fin on short screens */
+.scroll-hint{display:none}
+
+
+/* ---------- opening: scroll into the sea ----------
+   The title stays pinned on the flat sea colour; the deeper flat sea
+   rises over it, so the title drowns into a shadow. At the darkest beat
+   only the depth gauge remains; then the title re-emerges underwater,
+   and the whole opening fades into the Anomalocaris station. */
+.intro{position:absolute;inset:0;z-index:20;overflow:hidden;
+  /* the same ocean as station 01, seen from just above its surface:
+     each edge colour of the Anomalocaris water extended outward */
+  background:
+    radial-gradient(ellipse 78% 52% at 50% -14%, #6f9fc0 0%, transparent 64%),
+    radial-gradient(ellipse 62% 62% at -10% -10%, #0a4a6e 0%, transparent 68%),
+    radial-gradient(ellipse 62% 62% at 110% -10%, #2c648c 0%, transparent 68%),
+    radial-gradient(ellipse 56% 74% at -12% 50%, #043a5c 0%, transparent 68%),
+    radial-gradient(ellipse 56% 74% at 112% 50%, #065a7e 0%, transparent 68%),
+    radial-gradient(ellipse 62% 62% at -10% 110%, #03283f 0%, transparent 68%),
+    radial-gradient(ellipse 78% 52% at 50% 114%, #0a4258 0%, transparent 64%),
+    radial-gradient(ellipse 62% 62% at 110% 110%, #05334a 0%, transparent 68%),
+    linear-gradient(180deg,#0a4a6e 0%,#043a5c 52%,#03283f 100%)}
+/* the real sunlit surface at mid height: sky and horizon ~32%
+   down, sun glitter on the swell, god rays and caustics in the
+   water below the foreground waterline. It overscans
+   vertically so the dive can slide it upward (the surface rising
+   past the camera) while it darkens into deep water. */
+.intro-photo{position:absolute;inset:-7% 0;z-index:0;pointer-events:none;
+  overflow:hidden;will-change:transform,opacity}
+/* the photograph itself slowly swells and settles, like a camera
+   floating at the surface: a few pixels of bob, a breath of zoom,
+   a hair of roll — long period, nothing cartoonish. Every light
+   layer below rides inside it, so glitter, rays and caustics move
+   with the water they belong to, and the whole stack still sinks
+   and darkens together on the dive (transform/filter above). */
+.intro-sea{position:absolute;inset:-2.5% -1.5%;pointer-events:none;
+  animation:seaBob 21s ease-in-out infinite alternate;will-change:transform}
+@keyframes seaBob{
+  from{transform:translate3d(-0.55%,-0.6%,0) scale(1.01) rotate(-.13deg)}
+  to{transform:translate3d(0.55%,0.65%,0) scale(1.02) rotate(.13deg)}
+}
+.intro-img{position:absolute;inset:0;
+  background:url(assets/intro-sea.webp) center center/cover no-repeat}
+/* the photograph itself heaves: four horizontal slices of the
+   same sea image, each feather-masked to its own water band
+   (horizon swell, mid water, lower water, foreground), slowly
+   stretching, shearing and drifting against the still base
+   image beneath. Where a slice's feather fades, the shifted
+   copy melts into the unshifted one, so the water refracts and
+   swells like a real surface — no drawn wave lines anywhere.
+   Sky stays on the base layer only. Transform-only, so the
+   compositor carries it and nothing repaints. */
+.sea-slice{position:absolute;inset:0;pointer-events:none;
+  background:url(assets/intro-sea.webp) center center/cover no-repeat;
+  will-change:transform;backface-visibility:hidden}
+.slice-1{transform-origin:50% 36%;
+  -webkit-mask-image:linear-gradient(180deg,transparent 23%,#000 32%,#000 41%,transparent 51%);
+  mask-image:linear-gradient(180deg,transparent 23%,#000 32%,#000 41%,transparent 51%);
+  animation:swellA 16s ease-in-out -4s infinite alternate}
+.slice-2{transform-origin:50% 52%;
+  -webkit-mask-image:linear-gradient(180deg,transparent 41%,#000 50%,#000 59%,transparent 69%);
+  mask-image:linear-gradient(180deg,transparent 41%,#000 50%,#000 59%,transparent 69%);
+  animation:swellB 18.5s ease-in-out -9s infinite alternate}
+.slice-3{transform-origin:50% 70%;
+  -webkit-mask-image:linear-gradient(180deg,transparent 59%,#000 68%,#000 77%,transparent 87%);
+  mask-image:linear-gradient(180deg,transparent 59%,#000 68%,#000 77%,transparent 87%);
+  animation:swellC 15s ease-in-out -3s infinite alternate}
+.slice-4{transform-origin:50% 88%;
+  -webkit-mask-image:linear-gradient(180deg,transparent 75%,#000 85%,#000 100%);
+  mask-image:linear-gradient(180deg,transparent 75%,#000 85%,#000 100%);
+  animation:swellD 20s ease-in-out -12s infinite alternate}
+@keyframes swellA{
+  from{transform:translate3d(-.72%,-.4%,0) scale(1.022,1.036) skewX(-.42deg)}
+  to{transform:translate3d(.72%,.48%,0) scale(1.04,.974) skewX(.42deg)}}
+@keyframes swellB{
+  from{transform:translate3d(.9%,.46%,0) scale(1.042,.97) skewX(.5deg)}
+  to{transform:translate3d(-.9%,-.54%,0) scale(1.02,1.04) skewX(-.5deg)}}
+@keyframes swellC{
+  from{transform:translate3d(-1.1%,-.56%,0) scale(1.028,1.046) skewX(-.58deg)}
+  to{transform:translate3d(1.1%,.62%,0) scale(1.05,.964) skewX(.58deg)}}
+@keyframes swellD{
+  from{transform:translate3d(1.3%,.68%,0) scale(1.058,.954) skewX(.66deg)}
+  to{transform:translate3d(-1.3%,-.74%,0) scale(1.028,1.05) skewX(-.66deg)}}
+/* sunlight breathing at the top centre, where the photograph's
+   own sun sits; screen-blended so it only ever adds light */
+.sun-glow{position:absolute;left:50%;top:-20%;width:74%;height:48%;
+  pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 50% 50% at 50% 36%,
+    rgba(255,246,214,.4) 0%,rgba(255,236,190,.15) 38%,transparent 68%);
+  animation:sunPulse 17s ease-in-out infinite alternate}
+@keyframes sunPulse{
+  from{opacity:.88;transform:translateX(-50%) scale(1)}
+  to{opacity:1;transform:translateX(-50%) scale(1.045)}
+}
+/* a slow sheen travelling across the wave band, the way light
+   slides over a swell; masked to the surface zone only */
+.surface-sheen{position:absolute;left:-32%;right:-32%;top:26%;height:31%;
+  pointer-events:none;will-change:transform;
+  background:linear-gradient(102deg,transparent 34%,
+    rgba(210,240,255,.12) 45%,rgba(255,255,255,.17) 50%,
+    rgba(170,225,255,.09) 56%,transparent 68%);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 32%,#000 68%,transparent);
+  mask-image:linear-gradient(180deg,transparent,#000 32%,#000 68%,transparent);
+  animation:sheenDrift 23s ease-in-out infinite alternate}
+@keyframes sheenDrift{
+  from{transform:translateX(-6%)}
+  to{transform:translateX(6%)}
+}
+/* god rays under the surface, pivoting from the waterline so
+   they sway the way refracted light does; wide, soft, faint */
+.intro-rays{position:absolute;left:6%;right:6%;top:50%;bottom:-6%;
+  pointer-events:none;opacity:.85;will-change:transform;
+  transform-origin:50% 0;
+  background:repeating-linear-gradient(96deg,
+    transparent 0 90px,rgba(190,235,255,.055) 132px 176px,
+    transparent 222px 332px,rgba(190,235,255,.04) 366px 396px,
+    transparent 442px);
+  -webkit-mask-image:radial-gradient(ellipse 72% 92% at 50% 0%,#000 26%,transparent 78%);
+  mask-image:radial-gradient(ellipse 72% 92% at 50% 0%,#000 26%,transparent 78%);
+  animation:introRaysSway 24s ease-in-out infinite alternate}
+@keyframes introRaysSway{
+  from{transform:rotate(-.5deg) translateX(-.7%)}
+  to{transform:rotate(.5deg) translateX(.7%)}
+}
+/* caustic light pooling and drifting along the bottom */
+.caustic-drift{position:absolute;left:-10%;right:-10%;bottom:-12%;height:44%;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 42% 62% at 30% 70%,rgba(150,235,255,.14),transparent 70%),
+    radial-gradient(ellipse 36% 55% at 60% 84%,rgba(120,220,250,.11),transparent 70%),
+    radial-gradient(ellipse 30% 48% at 82% 64%,rgba(170,240,255,.08),transparent 70%);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 42%);
+  mask-image:linear-gradient(180deg,transparent,#000 42%);
+  animation:causticDrift 26s ease-in-out infinite alternate}
+@keyframes causticDrift{
+  from{transform:translate3d(-1.9%,.7%,0) scale(1);opacity:.9}
+  to{transform:translate3d(1.9%,-.8%,0) scale(1.05);opacity:1}
+}
+/* irregular specular glints on the sun path + caustic sparkle,
+   drawn on a small canvas (see drawGlitter) */
+#glitter{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* once the dive hands off to the first station, the opening's
+   motion parks entirely — no compositor work behind the scenes */
+.intro:not(.is-live) .intro-sea,
+.intro:not(.is-live) .intro-sea>*{animation-play-state:paused}
+/* a water-dark scrim, deepest where the type sits, so white type
+   holds over bright sky and turquoise shallows while the sunlit
+   centre of the photograph stays bright */
+.intro::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(3,32,52,.52) 0%,rgba(3,32,52,.14) 36%,transparent 54%,rgba(3,32,52,.14) 68%,rgba(3,32,52,.48) 100%),
+    linear-gradient(180deg,rgba(3,32,52,.46) 0%,rgba(3,32,52,.10) 30%,transparent 48%,rgba(2,24,40,.30) 70%,rgba(2,24,40,.68) 100%)}
+/* ---------- screen 1 of 9: museum-poster main screen ----------
+   register hairline across the top, oversized title with latin
+   subtitle at upper left, six-era timeline preview at upper
+   right, and a bottom band (depth coordinates · route preview ·
+   explore entry) over the dark foreground water. No boxes:
+   type, hairlines and era-coloured dots only. The dive submerges
+   the whole poster (sea-rise sits above these zones). */
+.intro-register{position:absolute;z-index:2;left:clamp(24px,5vw,72px);
+  right:clamp(24px,5vw,72px);top:3.4svh;display:flex;justify-content:space-between;
+  gap:24px;padding-bottom:11px;border-bottom:1px solid rgba(238,246,242,.3);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;color:rgba(238,246,242,.78);
+  white-space:nowrap;text-shadow:0 1px 10px rgba(0,10,18,.9)}
+.intro-register b{color:var(--accent);font-weight:500}
+/* the horizon is the photograph's own waterline (~32% height);
+   only its depth label remains, riding up with the surface */
+.horizon{position:absolute;z-index:2;left:0;right:0;top:32.6%;height:1px;pointer-events:none}
+.horizon span{position:absolute;left:60%;transform:translateX(-50%);top:14px;white-space:nowrap;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;color:rgba(238,246,242,.92);
+  text-shadow:0 1px 10px rgba(0,10,18,.95),0 0 4px rgba(0,10,18,.8)}
+.intro-title{position:absolute;z-index:2;left:clamp(24px,5vw,72px);top:10.5svh;
+  max-width:min(760px,88vw)}
+.intro .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.42em;color:var(--accent);
+  margin:0;text-shadow:0 1px 12px rgba(0,10,18,.9)}
+.intro h1{margin:14px 0 0;font-size:clamp(72px,10vw,148px);font-weight:900;
+  letter-spacing:.07em;line-height:1.08;color:#f4f8f4;text-shadow:0 2px 34px rgba(0,10,18,.65)}
+.intro .latin{margin:10px 0 0;font-family:var(--latin);font-style:italic;font-weight:600;
+  font-size:clamp(24px,2.6vw,38px);letter-spacing:.06em;color:rgba(244,248,244,.95);
+  text-shadow:0 1px 18px rgba(0,10,18,.85)}
+.intro .latin-sub{margin:7px 0 0;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.34em;color:rgba(238,246,242,.72);text-shadow:0 1px 12px rgba(0,10,18,.9)}
+.intro .sub{margin:18px 0 0;text-wrap:balance;font-size:clamp(16px,1.55vw,21px);font-weight:600;
+  color:rgba(238,246,242,.94);line-height:1.85;text-shadow:0 1px 16px rgba(0,10,18,.85)}
+.intro .cast{margin:10px 0 0;text-wrap:balance;font-family:var(--mono);font-size:11px;letter-spacing:.24em;
+  color:rgba(238,246,242,.78);line-height:2;text-shadow:0 1px 12px rgba(0,10,18,.8)}
+.intro .credit{margin:22px 0 0;padding-top:14px;border-top:1px solid rgba(238,246,242,.32);
+  font-family:var(--mono);font-size:12px;letter-spacing:.18em;line-height:1.9;
+  color:rgba(238,246,242,.88);text-shadow:0 1px 12px rgba(0,10,18,.9)}
+.intro .credit b{font-family:var(--serif);font-size:17px;font-weight:900;letter-spacing:.28em;
+  color:#f4f8f4;margin-right:14px}
+.intro .credit span{white-space:nowrap}
+.intro .credit .cr-sep{color:var(--accent);margin:0 10px}
+/* opening four zones: TL title/theme (above) · TR six-era timeline ·
+   BL depth-coordinate notes · BR explore prompt (intro-bottom) */
+.intro-timeline .q-label{white-space:nowrap}
+.intro-timeline{position:absolute;z-index:2;right:clamp(24px,5vw,72px);top:10.5svh;
+  width:min(300px,30vw);text-align:right;
+  text-shadow:0 1px 14px rgba(0,10,18,.9)}
+.intro-timeline ol{list-style:none;margin:14px 0 0;padding:0;position:relative}
+.intro-timeline ol::before{content:"";position:absolute;right:3px;top:6px;bottom:6px;
+  width:1px;background:rgba(238,246,242,.35)}
+.intro-timeline li{position:relative;padding:0 20px 12px 0;font-size:16px;
+  font-weight:600;letter-spacing:.08em;line-height:1.35}
+.intro-timeline li::after{content:"";position:absolute;right:0;top:6px;width:7px;height:7px;
+  border-radius:50%;background:#0a3448;border:1px solid rgba(238,246,242,.8)}
+.intro-timeline li:nth-child(1)::after{background:#6fd3c5;border-color:#6fd3c5}
+.intro-timeline li:nth-child(2)::after{background:#82aedd;border-color:#82aedd}
+.intro-timeline li:nth-child(3)::after{background:#b7a6e8;border-color:#b7a6e8}
+.intro-timeline li:nth-child(4)::after{background:#93d67e;border-color:#93d67e}
+.intro-timeline li:nth-child(5)::after{background:#eab45c;border-color:#eab45c}
+.intro-timeline li:nth-child(6)::after{background:#ef8a6d;border-color:#ef8a6d}
+.intro-timeline li:nth-child(7)::after{background:#9fe3ff;border-color:#9fe3ff}
+.intro-timeline li:last-child{padding-bottom:0}
+.intro-timeline li span{display:block;font-family:var(--mono);font-size:10px;
+  font-weight:400;letter-spacing:.16em;color:rgba(238,246,242,.78);margin-top:1px}
+.intro-timeline li b{color:#f4f8f4;font-weight:900;letter-spacing:.14em}
+.intro-depth{position:absolute;z-index:2;left:clamp(24px,5vw,72px);
+  bottom:calc(4.5svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(350px,30vw);text-shadow:0 1px 14px rgba(0,10,18,.9)}
+.intro-depth p{margin:10px 0 0;font-size:14px;line-height:1.85;text-wrap:balance;
+  color:rgba(238,246,242,.92)}
+.intro-depth p b{color:var(--accent);font-weight:600;white-space:nowrap}
+.intro-depth p.depth-cap{margin:9px 0 0;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;
+  line-height:1.75;color:rgba(238,246,242,.66);text-wrap:balance}
+.depth-cap .dc-40{color:rgba(238,246,242,.88)}
+.depth-ruler{position:relative;height:26px;margin-top:14px}
+.depth-ruler::before{content:"";position:absolute;left:0;right:0;top:8px;height:1px;
+  background:rgba(238,246,242,.4)}
+.depth-ruler i{position:absolute;top:8px;width:6px;height:6px;border-radius:50%;
+  background:var(--accent);transform:translate(-50%,-50%)}
+.depth-ruler span{position:absolute;top:16px;transform:translateX(-50%);
+  font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:rgba(238,246,242,.72);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+/* the rising water: translucent at its surface, deeper below, so the
+   pinned title is seen through it and sinks into shadow as the
+   surface passes. Kept well short of opaque: a near-black blanket
+   here, uncovered by the threshold water fading in over it, was
+   the dark dip and bright surge at the 1->2 hand-off. Promoted
+   from load so its raster never lands mid-switch. */
+.sea-rise{position:absolute;z-index:3;left:0;right:0;top:0;height:128%;
+  transform:translateY(104svh);will-change:transform,opacity;
+  backface-visibility:hidden;
+  /* the deeper water that rises over the title: Anomalocaris edge
+     colours darkened with depth, melting over a long gradient */
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -8%, rgba(111,159,192,.34) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 55% at -10% 30%, rgba(4,58,92,.52) 0%, transparent 68%),
+    radial-gradient(ellipse 60% 55% at 110% 30%, rgba(6,90,126,.48) 0%, transparent 68%),
+    linear-gradient(180deg,rgba(6,58,86,.55) 0%,rgba(3,38,60,.70) 46%,rgba(2,24,40,.80) 100%)}
+/* soft waterline: a long gradient feather, no drawn wave edge */
+.sea-rise .surface{position:absolute;left:0;right:0;top:-64px;height:96px;
+  pointer-events:none;
+  background:linear-gradient(180deg,transparent 0%,
+    rgba(190,225,245,.08) 42%,rgba(120,190,225,.12) 62%,
+    rgba(6,58,86,.34) 84%,rgba(6,58,86,.55) 100%)}
+.dark-veil{position:absolute;inset:0;z-index:4;background:#020f1a;opacity:0;pointer-events:none;
+  will-change:opacity;backface-visibility:hidden}
+/* screen 2 of 9: the underwater threshold. The dive ends here —
+   depth gauge at 25 m, five hundred million years back — and the
+   route to the seven stations is laid out before the camera
+   turns right into the Anomalocaris water. */
+/* its water: the same living-water stack as the surface screen,
+   tuned for looking up from below — the photograph floats like a
+   submerged camera while four feather-masked slices of it (the
+   rippling surface overhead, the upper and lower god rays, the
+   deep water) stretch, shear and drift against the still base,
+   so the surface heaves and the light shafts bend and sway the
+   way refracted light does. Caustic pools drift through the ray
+   zone and the surface glow breathes; bubbles and marine snow
+   from the shared canvas float over it, boosted on this screen.
+   Transform-only throughout; the wrapper is driven by the
+   dive/exit progress in JS, and a soft scrim above every water
+   layer keeps the type readable over the brightest rays. */
+.explore-bg{position:absolute;inset:-4% -2%;z-index:4;opacity:0;pointer-events:none;
+  overflow:hidden;will-change:transform,opacity}
+.explore-bg-img{position:absolute;inset:-2.5% -1.5%;pointer-events:none;
+  animation:exploreFloat 24s ease-in-out infinite alternate;will-change:transform}
+@keyframes exploreFloat{
+  from{transform:translate3d(-.6%,-.66%,0) scale(1.015) rotate(-.13deg)}
+  to{transform:translate3d(.6%,.72%,0) scale(1.027) rotate(.13deg)}
+}
+.explore-base{position:absolute;inset:0;
+  background:url(assets/explore-underwater.webp) center 32%/cover no-repeat}
+.explore-slice{position:absolute;inset:0;pointer-events:none;
+  background:url(assets/explore-underwater.webp) center 32%/cover no-repeat;
+  will-change:transform;backface-visibility:hidden}
+/* strongest at the surface overhead, settling with depth */
+.e-slice-1{transform-origin:50% 14%;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 24%,transparent 40%);
+  mask-image:linear-gradient(180deg,#000 0,#000 24%,transparent 40%);
+  animation:eSwellA 19s ease-in-out -5s infinite alternate}
+.e-slice-2{transform-origin:50% 38%;
+  -webkit-mask-image:linear-gradient(180deg,transparent 18%,#000 30%,#000 46%,transparent 60%);
+  mask-image:linear-gradient(180deg,transparent 18%,#000 30%,#000 46%,transparent 60%);
+  animation:eSwellB 21s ease-in-out -11s infinite alternate}
+.e-slice-3{transform-origin:50% 62%;
+  -webkit-mask-image:linear-gradient(180deg,transparent 44%,#000 56%,#000 70%,transparent 84%);
+  mask-image:linear-gradient(180deg,transparent 44%,#000 56%,#000 70%,transparent 84%);
+  animation:eSwellC 18s ease-in-out -3s infinite alternate}
+.e-slice-4{transform-origin:50% 88%;
+  -webkit-mask-image:linear-gradient(180deg,transparent 68%,#000 80%,#000 100%);
+  mask-image:linear-gradient(180deg,transparent 68%,#000 80%,#000 100%);
+  animation:eSwellD 23s ease-in-out -14s infinite alternate}
+@keyframes eSwellA{
+  from{transform:translate3d(-.95%,-.5%,0) scale(1.04,.97) skewX(-.55deg)}
+  to{transform:translate3d(.95%,.56%,0) scale(1.026,1.038) skewX(.55deg)}}
+@keyframes eSwellB{
+  from{transform:translate3d(.8%,.48%,0) scale(1.034,.974) skewX(.47deg)}
+  to{transform:translate3d(-.8%,-.54%,0) scale(1.02,1.034) skewX(-.47deg)}}
+@keyframes eSwellC{
+  from{transform:translate3d(-.66%,-.42%,0) scale(1.028,.98) skewX(-.39deg)}
+  to{transform:translate3d(.66%,.48%,0) scale(1.018,1.028) skewX(.39deg)}}
+@keyframes eSwellD{
+  from{transform:translate3d(.52%,.36%,0) scale(1.022,.986) skewX(.31deg)}
+  to{transform:translate3d(-.52%,-.4%,0) scale(1.014,1.022) skewX(-.31deg)}}
+/* sunlight breathing through the surface overhead, above the
+   photograph's own bright patch; screen-blended, adds light only */
+.explore-glow{position:absolute;left:38%;top:-24%;width:72%;height:52%;
+  pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 50% 50% at 50% 38%,
+    rgba(235,250,255,.32) 0%,rgba(190,235,250,.12) 40%,transparent 68%);
+  animation:exploreGlow 20s ease-in-out infinite alternate}
+@keyframes exploreGlow{
+  from{opacity:.9;transform:translateX(-50%) scale(1)}
+  to{opacity:1;transform:translateX(-50%) scale(1.04)}
+}
+/* god rays swaying from the surface, over the photograph's own
+   shafts so the whole column of light slowly swings */
+.explore-rays{position:absolute;left:2%;right:14%;top:-4%;bottom:8%;
+  pointer-events:none;opacity:.8;will-change:transform;
+  transform-origin:42% 0;
+  background:repeating-linear-gradient(94deg,
+    transparent 0 84px,rgba(195,238,255,.05) 126px 172px,
+    transparent 216px 322px,rgba(195,238,255,.036) 356px 388px,
+    transparent 432px);
+  -webkit-mask-image:radial-gradient(ellipse 74% 94% at 42% 0%,#000 24%,transparent 78%);
+  mask-image:radial-gradient(ellipse 74% 94% at 42% 0%,#000 24%,transparent 78%);
+  animation:exploreRaysSway 27s ease-in-out infinite alternate}
+@keyframes exploreRaysSway{
+  from{transform:rotate(-.45deg) translateX(-.6%)}
+  to{transform:rotate(.45deg) translateX(.6%)}
+}
+/* caustic light pooling and drifting through the ray zone,
+   settling toward the darker water below */
+.explore-caustics{position:absolute;left:-10%;right:-10%;top:6%;height:62%;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 40% 58% at 34% 34%,rgba(165,238,255,.12),transparent 70%),
+    radial-gradient(ellipse 34% 52% at 58% 52%,rgba(130,225,252,.09),transparent 70%),
+    radial-gradient(ellipse 28% 46% at 80% 30%,rgba(175,242,255,.07),transparent 70%);
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 55%,transparent 96%);
+  mask-image:linear-gradient(180deg,#000 0,#000 55%,transparent 96%);
+  animation:exploreCaustics 29s ease-in-out infinite alternate}
+@keyframes exploreCaustics{
+  from{transform:translate3d(-1.7%,.6%,0) scale(1);opacity:.9}
+  to{transform:translate3d(1.7%,-.7%,0) scale(1.045);opacity:1}
+}
+.explore-bg::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(2,24,40,.62) 0%,rgba(2,24,40,.26) 44%,transparent 74%),
+    linear-gradient(180deg,rgba(2,24,40,.18) 0%,transparent 30%,transparent 58%,rgba(2,18,32,.54) 100%)}
+/* both water stacks run together for the whole opening, from
+   load until the first station takes over: the threshold water
+   is already moving (and rasterised, at a hair of opacity) long
+   before the cross-fade reaches it, and the surface water never
+   freezes under it at arrival — starting or parking a stack
+   mid-switch was a visible hitch/flash at the hand-off */
+.intro:not(.is-live) .explore-bg-img,
+.intro:not(.is-live) .explore-bg-img>*{animation-play-state:paused}
+/* screen 2 type: museum wall text, left-aligned in the darker
+   water while the god rays stay clear on the right — oversized
+   staggered title, one narration line, three frameless readings,
+   then the route itself. No boxes anywhere: whitespace, hairline
+   ticks and era colour carry the hierarchy. Parts assemble one
+   after another (kicker rule grows, title lines pull focus,
+   numbers count up, route line draws and its stations land). */
+.explore-screen{position:absolute;z-index:5;left:max(140px,11.5vw);right:6vw;
+  top:12svh;text-align:left;opacity:0;pointer-events:none;
+  will-change:transform,opacity;backface-visibility:hidden;
+  text-shadow:0 1px 18px rgba(0,8,16,.95),0 0 6px rgba(0,8,16,.8)}
+.es-ghost{position:absolute;right:-2vw;top:-7svh;pointer-events:none;
+  font-size:clamp(130px,19vw,280px);font-weight:900;line-height:1;letter-spacing:.02em;
+  color:rgba(190,230,245,.07);text-shadow:none;
+  opacity:0;transition:opacity 1.5s ease .3s;
+  animation:ghostDrift 32s ease-in-out infinite alternate}
+.explore-screen.revealed .es-ghost{opacity:1}
+@keyframes ghostDrift{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-10px,8px,0)}
+}
+.es-kicker{display:flex;align-items:center;gap:16px;margin:0;
+  font-family:var(--mono);font-size:11px;letter-spacing:.34em;
+  color:rgba(238,246,242,.85);white-space:nowrap}
+.es-kicker b{color:var(--accent);font-weight:500}
+.es-kicker::after{content:"";width:min(190px,22vw);height:1px;flex:none;
+  background:linear-gradient(90deg,var(--accent),transparent);
+  transform:scaleX(0);transform-origin:0 50%;
+  transition:transform .9s cubic-bezier(.45,0,.2,1) .4s}
+.explore-screen.revealed .es-kicker::after{transform:scaleX(1)}
+.explore-screen h2{margin:20px 0 0;font-size:clamp(50px,6.2vw,88px);font-weight:900;
+  letter-spacing:.04em;line-height:1.14;color:#f4f8f4}
+.es-line{display:block}
+.es-line2{margin-left:1.15em}
+.es-line2 em{font-style:normal;color:var(--accent);
+  text-shadow:0 0 30px rgba(255,217,138,.4),0 1px 18px rgba(0,8,16,.9)}
+.es-sub{margin:24px 0 0;max-width:540px;text-wrap:balance;
+  font-size:clamp(15px,1.25vw,18px);line-height:2;color:rgba(238,246,242,.92)}
+.es-sub b{color:#fff;font-weight:600;
+  border-bottom:1px solid rgba(255,217,138,.65);padding-bottom:2px}
+.es-data{display:flex;gap:clamp(30px,4.5vw,72px);margin:40px 0 0;max-width:780px}
+.es-cell{position:relative;padding-top:16px;min-width:0}
+.es-cell::before{content:"";position:absolute;left:0;top:0;width:30px;height:2px;
+  background:var(--cell,var(--accent));transform:scaleX(0);transform-origin:0 50%;
+  transition:transform .7s cubic-bezier(.45,0,.2,1);
+  transition-delay:calc(var(--rd,0ms) + 300ms)}
+.explore-screen.revealed .es-cell::before{transform:scaleX(1)}
+.es-cell .q-label{color:var(--cell,var(--accent));white-space:nowrap}
+.es-big{font-family:var(--mono);font-size:clamp(36px,3.4vw,50px);font-weight:500;
+  line-height:1.12;margin-top:6px;color:var(--ink);font-variant-numeric:tabular-nums}
+.es-big b{font-weight:500;display:inline-block;min-width:2.05ch}
+.es-big small{font-size:13px;color:var(--ink-dim);margin-left:6px;letter-spacing:.06em}
+.es-note{font-family:var(--mono);font-size:10px;letter-spacing:.1em;line-height:1.65;
+  color:rgba(238,246,242,.85);margin-top:4px;white-space:nowrap}
+.es-route{position:relative;display:flex;justify-content:space-between;
+  margin:48px 0 0;max-width:880px;text-align:center}
+.es-route::before{content:"";position:absolute;left:4%;right:4%;top:4px;height:1px;
+  background:linear-gradient(90deg,#6fd3c5,#82aedd,#b7a6e8,#93d67e,#eab45c,#ef8a6d,#9fe3ff);
+  opacity:.6;transform:scaleX(0);transform-origin:0 50%;
+  transition:transform 1.15s cubic-bezier(.45,0,.2,1) 1.25s}
+.explore-screen.revealed .es-route::before{transform:scaleX(1)}
+.es-route span{position:relative;width:14%;font-size:13px;font-weight:600;
+  letter-spacing:.12em;color:rgba(238,246,242,.8)}
+.es-route span i{display:block;width:9px;height:9px;border-radius:50%;margin:0 auto 10px;
+  background:var(--dot);box-shadow:0 0 0 4px rgba(238,246,242,.1)}
+.es-route span em{display:block;margin-top:3px;font-family:var(--mono);font-style:normal;
+  font-size:8.5px;letter-spacing:.04em;color:rgba(238,246,242,.58);white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.es-route span:first-child em{color:rgba(238,246,242,.9)}
+.es-route span:first-child{color:#f4f8f4}
+.es-route span:first-child i{width:11px;height:11px;margin-top:-1px;
+  box-shadow:0 0 0 5px rgba(111,211,197,.25)}
+.es-vert{position:absolute;right:-2.6vw;top:15svh;writing-mode:vertical-rl;
+  font-size:13px;font-weight:600;letter-spacing:.55em;color:rgba(238,246,242,.55)}
+/* screen-2 settle （定格）: once the camera is committed to this
+   screen, the assembly compresses — same order, delays cut to a
+   fraction — so every part has landed before the camera stops;
+   at the exact settle (.es-done) transitions drop entirely and
+   the whole screen stands at its final state, nothing half-shown.
+   Screen 2 only; every other screen keeps its original timing. */
+.explore-screen.es-complete .rv{
+  transition:opacity .5s ease,transform .55s cubic-bezier(.22,1,.36,1),
+    border-color .45s ease;
+  transition-delay:calc(var(--rd,0ms) * .16)}
+.explore-screen.es-complete .es-ghost{transition:opacity .6s ease}
+.explore-screen.es-complete .es-kicker::after{
+  transition:transform .55s cubic-bezier(.45,0,.2,1)}
+.explore-screen.es-complete .es-cell::before{
+  transition:transform .5s cubic-bezier(.45,0,.2,1);
+  transition-delay:calc(var(--rd,0ms) * .16)}
+.explore-screen.es-complete .es-route::before{
+  transition:transform .7s cubic-bezier(.45,0,.2,1) .22s}
+.explore-screen.es-done .rv,.explore-screen.es-done .es-ghost,
+.explore-screen.es-done .es-kicker::after,
+.explore-screen.es-done .es-cell::before,
+.explore-screen.es-done .es-route::before{transition:none}
+/* depth gauge: the one anchor that survives the darkest beat */
+.intro-gauge{position:absolute;z-index:6;left:clamp(24px,5vw,72px);top:50%;
+  transform:translateY(-50%);will-change:transform,opacity;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:0;background:none;border:0;color:var(--ink);
+  text-shadow:0 1px 10px rgba(0,10,18,.95)}
+.intro-gauge .g-label{font-family:var(--mono);font-size:9px;letter-spacing:.34em;
+  color:var(--ink-faint);text-indent:.34em}
+.g-track{position:relative;width:2px;height:21svh;border-radius:2px;
+  background:rgba(238,246,242,.25)}
+.g-fill{position:absolute;top:0;left:0;width:100%;height:0;border-radius:2px;background:var(--accent)}
+.g-dot{position:absolute;left:50%;top:0;width:9px;height:9px;border-radius:50%;
+  background:var(--accent);transform:translate(-50%,-50%);}
+#introDepth{font-family:var(--mono);font-size:13px;color:var(--accent);
+  font-variant-numeric:tabular-nums;min-width:46px;text-align:center}
+#introDepth small{font-size:9px;color:var(--ink-dim);margin-left:2px}
+.intro-bottom{position:absolute;z-index:6;right:clamp(24px,5vw,72px);
+  bottom:calc(4.5svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(340px,32vw);
+  display:flex;flex-direction:column;align-items:flex-end;gap:11px;text-align:right}
+/* a quiet sinking line, not a cartoon mouse */
+.scroll-cue{width:1px;height:38px;border:0;position:relative;
+  background:linear-gradient(180deg,transparent,rgba(238,246,242,.75))}
+.scroll-cue::after{content:"";position:absolute;left:50%;bottom:-1px;width:5px;height:5px;
+  border-radius:50%;background:rgba(238,246,242,.9);transform:translateX(-50%);
+  animation:cueSink 6.5s ease-in-out infinite}
+@keyframes cueSink{
+  0%,100%{opacity:.62;transform:translate(-50%,-6px)}
+  55%{opacity:.95;transform:translate(-50%,0)}
+}
+/* bottom band centre: the nine-screen route, previewed on the poster */
+.intro-route{position:absolute;z-index:2;left:50%;transform:translateX(-50%);
+  bottom:calc(4.5svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(460px,32vw);text-align:center;pointer-events:none;
+  text-shadow:0 1px 14px rgba(0,10,18,.92)}
+.intro-route .ir-line{margin:12px 0 0;text-wrap:balance;font-size:15.5px;font-weight:600;
+  letter-spacing:.12em;color:rgba(238,246,242,.94);line-height:1.8}
+.intro-route .ir-line b{color:var(--accent);font-weight:600}
+.intro-route .ir-sub{margin:8px 0 0;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.2em;color:rgba(238,246,242,.66);line-height:1.9}
+.intro-band-rule{position:absolute;z-index:2;left:clamp(24px,5vw,72px);
+  right:clamp(24px,5vw,72px);bottom:calc(21.5svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  height:1px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(238,246,242,.34),rgba(238,246,242,.12) 55%,rgba(238,246,242,.34))}
+#explore{appearance:none;border:0;cursor:pointer;background:none;
+  color:#f4f8f4;font-family:var(--serif);
+  font-size:27px;font-weight:900;letter-spacing:.34em;text-indent:.1em;
+  padding:10px 2px 12px;border-bottom:1px solid rgba(255,217,138,.65);
+  text-shadow:0 1px 14px rgba(0,10,18,.95),0 0 4px rgba(0,10,18,.8);
+  transition:color .35s,transform .35s}
+#explore .ex-arrow{color:var(--accent);letter-spacing:0;margin-left:10px}
+#explore:hover{color:var(--accent);transform:translateY(-2px)}
+#explore:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.intro .how{font-family:var(--mono);font-size:10px;letter-spacing:.24em;
+  color:rgba(238,246,242,.78);margin:0;text-align:right;line-height:2;
+  text-shadow:0 1px 12px rgba(0,10,18,.9)}
+
+
+/* dive instrument: the readouts are part of the scene, not chrome on top of it */
+.readout{background:none;border:0;padding:0;
+  text-shadow:0 1px 12px rgba(0,10,18,.95),0 0 3px rgba(0,10,18,.75);}
+.inst-head{display:flex;align-items:center;justify-content:flex-end;gap:7px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.34em;color:var(--ink-faint)}
+.inst-dot{width:6px;height:6px;border-radius:50%;background:#7fe3c0}
+.depth-row{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;margin-top:2px}
+.depth-row #rDepth{font-family:var(--mono);font-size:40px;font-weight:500;line-height:1;
+  color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.depth-row small{font-size:13px;color:var(--ink-dim)}
+.lightbar{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:7px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.26em;color:var(--ink-faint)}
+.lb-track{display:block;width:86px;height:3px;border-radius:2px;background:rgba(238,246,242,.18);overflow:hidden}
+.lb-track i{display:block;height:100%;width:82%;background:linear-gradient(90deg,#3d8fa8,var(--accent));
+  border-radius:2px;transition:width .25s linear}
+.scalebar{margin-top:13px;font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--ink-faint)}
+.sb-track{display:block;width:152px;max-width:100%;height:3px;border-radius:2px;
+  background:rgba(238,246,242,.16);overflow:hidden;margin-bottom:6px}
+.sb-track i{display:block;height:100%;background:var(--accent);border-radius:2px}
+
+/* optional underwater sound, off by default; both buttons sit in
+   the bottom row flanking the time axis, below the frame's lowest
+   reach, so no fin or appendage can pass under their labels */
+#soundBtn{position:absolute;z-index:8;left:max(52px,calc(50vw - 898px));
+  bottom:calc(1.2svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:flex;align-items:center;gap:8px;cursor:pointer;appearance:none;
+  background:none;border:0;
+  color:var(--ink-dim);font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
+  padding:6px 2px;text-shadow:0 1px 10px rgba(0,10,18,.95),0 0 3px rgba(0,10,18,.75);
+  transition:color .3s}
+#soundBtn:hover{color:var(--ink)}
+#soundBtn[aria-pressed="true"]{color:var(--accent)}
+#soundBtn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#soundBtn svg{width:15px;height:15px;flex:none}
+#soundBtn .waves-path{opacity:.25;transition:opacity .3s}
+#soundBtn[aria-pressed="true"] .waves-path{opacity:1}
+
+/* tap-to-advance: quiet pill above the sound toggle; tapping anywhere
+   on the water does the same thing */
+#nextBtn{position:absolute;z-index:8;right:max(2.4vw,calc(50vw - 898px));
+  bottom:calc(1.2svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  cursor:pointer;appearance:none;min-width:0;text-align:right;
+  background:none;border:0;
+  color:var(--ink);font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
+  padding:6px 2px;
+  text-shadow:0 1px 10px rgba(0,10,18,.95),0 0 3px rgba(0,10,18,.75);
+  transition:color .3s}
+#nextBtn:hover{color:var(--accent)}
+#nextBtn:active{color:var(--accent)}
+#nextBtn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- narrow landscape ----------
+   Side bands get too thin for the 74vw frame, so the frame steps
+   down and the bands widen; zone edges still meet frame edges. */
+@media (max-width:1100px) and (orientation:landscape){
+  .plate{width:min(66vw,132svh)}
+  .copy .q-tl,.copy .q-bl{width:11vw}
+  .copy .q-tr,.copy .q-br{width:13vw}
+  .copy h2{font-size:34px}
+  .sil-row{height:clamp(28px,4.8svh,44px)}
+  .sil-track{height:calc(clamp(28px,4.8svh,44px) - 17px)}
+}
+/* shorter landscape: compress the registers so the silhouette
+   column and the depth block never meet */
+@media (max-height:800px) and (orientation:landscape) and (min-height:501px){
+  .len-big,.d-big{font-size:28px}
+  .age-big{font-size:24px}
+  .sil-row{height:clamp(27px,4.9svh,44px)}
+  .sil-track{height:calc(clamp(27px,4.9svh,44px) - 17px)}
+  .copy .facts p{font-size:12.5px;padding:8px 0}
+  .copy .facts p:first-child{padding-top:0}
+  .copy .facts p:last-child{padding-bottom:0}
+}
+/* short landscape (phone on its side): frame steps down again so
+   the side bands are wide enough for the type to fit the height;
+   silhouettes go single-line, voice joins the left column */
+@media (max-height:500px) and (orientation:landscape){
+  .plate{width:min(56vw,150svh)}
+  .copy .q-tl{top:12.5svh;width:17vw}
+  .copy .q-tr{top:12.5svh;width:19vw}
+  .copy .q-bl{bottom:calc(14.5svh + 58px);width:17vw}
+  .copy .q-br{bottom:14.5svh;width:19vw}
+  .copy .q-voice{left:52px;transform:none;width:17vw;text-align:left;
+    bottom:calc(14.5svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .copy .voice{font-size:12.5px;line-height:1.55}
+  .copy .voice::before{margin:0 0 6px}
+  .copy .no{font-size:20px}
+  .copy h2{font-size:28px;margin-top:5px}
+  .copy .la{font-size:14px;margin-top:2px}
+  .ageviz{margin-top:9px;padding-top:7px}
+  .age-big{font-size:21px}
+  .age-bar{margin-top:7px}
+  .len-big,.d-big{font-size:22px}
+  .len-note,.d-note{font-size:9px}
+  .sil-col{margin-top:7px;padding-top:3px}
+  .sil-row{height:17.5px;flex-direction:row;align-items:center;gap:6px}
+  .sil-lab{flex:none;width:64px}
+  .sil-lab .sv{display:none}
+  .sil-track{flex:1;height:15px}
+  .sil-cap{display:none}
+  .copy .facts p{font-size:11.5px;line-height:1.5;padding:6px 0}
+  .copy .facts p:first-child{padding-top:0}
+  .copy .facts p:last-child{padding-bottom:0}
+  .d-bar{margin-top:7px}
+  .brand,.corner{display:none}
+  .intro-register{display:none}
+  .intro-route,.intro-band-rule{display:none}
+  .intro-title{top:5svh}
+  .intro h1{font-size:46px;margin-top:8px}
+  .intro .latin{font-size:19px;margin-top:5px}
+  .intro .latin-sub{display:none}
+  .intro .sub{font-size:13px;margin-top:9px;line-height:1.7}
+  .intro-timeline{top:5svh}
+  .intro-timeline li{font-size:12.5px;padding-bottom:6px}
+  .intro-timeline li span{font-size:9px}
+  .intro-depth p{font-size:11.5px;line-height:1.7}
+  .explore-screen{top:7svh}
+  .explore-screen h2{font-size:34px;margin-top:10px}
+  .es-ghost{font-size:17vw;top:-6svh}
+  .es-sub{font-size:12.5px;line-height:1.75;margin-top:12px}
+  .es-data{margin-top:18px;gap:34px}
+  .es-cell{padding-top:11px}
+  .es-big{font-size:26px}
+  .es-route{margin-top:20px}
+  .es-vert{display:none}
+  #depthAxis{top:16svh;height:64svh}
+  #depthAxis .dt-label.mid{display:none}
+  .footnote{font-size:8.5px}
+  .axis-x .dot em{display:none}
+  .axis-x .dot span{font-size:11px;bottom:9px}
+}
+/* ---------- small screens and portrait ----------
+   The animal band sits mid-screen at full width; the zones shrink
+   into the water above and below it, two per row, in bands the
+   frame never enters — same zero-overlap guarantee, rotated.
+   Silhouettes go single-line so the column fits the top band. */
+@media (max-width:760px), (orientation:portrait) and (max-width:1100px){
+  .plate{width:min(100vw,177.8svh)}
+  .copy .q-tl{left:44px;top:4.5svh;width:43vw}
+  .copy .q-tr{right:18px;top:4.5svh;width:39vw}
+  .copy .q-bl{left:44px;bottom:17svh;width:43vw}
+  .copy .q-br{right:18px;bottom:17svh;width:39vw}
+  .copy .q-voice{width:88vw;bottom:auto;top:61.5svh}
+  .copy .voice{font-size:14.5px}
+  .copy .no{font-size:22px}
+  .copy .no-word{font-size:16px}
+  .era-chip{font-size:9px}
+  .copy h2{font-size:34px;margin-top:6px}
+  .copy .la{font-size:15.5px;margin-top:2px}
+  .ageviz{margin-top:11px;padding-top:9px}
+  .age-big{font-size:24px}
+  .age-range{font-size:9.5px}
+  .q-label{font-size:9px;letter-spacing:.24em}
+  .len-big,.d-big{font-size:24px;margin-top:4px}
+  .len-big small,.d-big small{font-size:11px}
+  .len-note,.d-note{font-size:9px;letter-spacing:.05em}
+  .sil-col{margin-top:8px;padding-top:3px}
+  .sil-row{height:19px;flex-direction:row;align-items:center;gap:5px}
+  .sil-lab{flex:none;width:58px;font-size:8.5px}
+  .sil-lab .sv{display:none}
+  .sil-track{flex:1;height:16px}
+  .sil-cap{display:none}
+  .copy .facts p{font-size:12.5px;line-height:1.6;padding:7px 0}
+  .copy .facts p:first-child{padding-top:0}
+  .copy .facts p:last-child{padding-bottom:0}
+  .copy .facts span{font-size:9.5px;margin-right:7px}
+  .brand,.corner{display:none}
+  .rule{left:18px;right:18px}
+  .rule-top{top:30.6svh}
+  .rule-bottom{-webkit-mask-image:none;mask-image:none;bottom:calc(39.8svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #depthAxis{left:30px;top:15svh;height:64svh}
+  #depthAxis .dt-label{right:6px;font-size:8px}
+  #depthAxis .dt-label.mid{display:none}
+  .scroll-hint{display:none}
+  #nextBtn{right:18px;top:auto;
+    bottom:calc(14.8svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:4px 0;font-size:9.5px;white-space:nowrap}
+  #soundBtn{left:44px;top:auto;
+    bottom:calc(14.8svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:4px 0}
+  #soundLabel{display:none}
+  .footnote{width:calc(100vw - 36px);font-size:8.5px;letter-spacing:.06em;
+    bottom:calc(10.8svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .axis-x{width:calc(100vw - 36px);
+    bottom:calc(6.5svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .axis-x .dot span{font-size:11px;bottom:10px}
+  .axis-x .dot em{display:none}
+  .axis-x .dot:nth-child(2) span{transform:translateX(-18%)}
+  .axis-x .dot:last-child span{transform:translateX(-82%)}
+  /* opening poster, scaled */
+  .intro-register{left:18px;right:18px;top:2.8svh;font-size:8px;letter-spacing:.18em;
+    padding-bottom:8px}
+  .intro-register .ir-left{display:none}
+  .intro-title{left:18px;top:8svh;max-width:54vw}
+  .intro .kicker{font-size:9px;letter-spacing:.22em;line-height:1.9}
+  .intro h1{font-size:47px;margin-top:8px;letter-spacing:.04em}
+  .intro .latin{font-size:17px;margin-top:6px;white-space:nowrap}
+  .horizon{display:none}
+  .intro-timeline .q-label{font-size:8.5px;letter-spacing:.16em}
+  .intro .latin-sub{font-size:7.5px;letter-spacing:.2em;line-height:1.95}
+  .intro .latin-sub span{display:block;white-space:nowrap}
+  .intro .latin-sub .ls-sep{display:none}
+  .intro .sub{font-size:11.5px;margin-top:12px;line-height:1.85}
+  .intro .credit{margin-top:14px;padding-top:10px;font-size:10px;letter-spacing:.1em;line-height:1.8}
+  .intro .credit b{display:block;font-size:15px;margin:0 0 2px}
+  .intro .credit .cr-sep{margin:0 6px}
+  .intro-route,.intro-band-rule{display:none}
+  .depth-ruler span{font-size:8px}
+  .intro-timeline{right:18px;top:8svh;width:39vw}
+  .intro-timeline ol{margin-top:9px}
+  .intro-timeline li{font-size:11px;padding:0 15px 7px 0;letter-spacing:.04em}
+  .intro-timeline li span{font-size:8.5px;letter-spacing:.05em}
+  .intro-depth{left:18px;width:45vw;
+    bottom:calc(3.5svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .intro-depth p{font-size:10.5px;line-height:1.75;margin-top:7px}
+  .depth-ruler{margin-top:10px}
+  .intro-bottom{right:18px;width:44vw;gap:8px;
+    bottom:calc(3.5svh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .scroll-cue{height:26px}
+  #explore{font-size:20px;padding:8px 2px 10px;letter-spacing:.26em}
+  .explore-screen{left:54px;right:16px;top:14svh}
+  .es-ghost{font-size:44vw;right:-20vw;top:-5svh}
+  .es-kicker{font-size:9.5px;letter-spacing:.2em;gap:11px}
+  .es-kicker::after{width:64px}
+  .explore-screen h2{font-size:43px;margin-top:14px;line-height:1.18}
+  .es-line2{margin-left:.85em}
+  .es-sub{font-size:12.5px;margin-top:16px;line-height:1.9;max-width:330px}
+  .es-data{margin-top:30px;gap:22px}
+  .es-cell{padding-top:12px}
+  .es-cell .q-label{font-size:8px;letter-spacing:.14em}
+  .es-big{font-size:30px;margin-top:4px}
+  .es-big small{font-size:10px;margin-left:3px}
+  .es-note{font-size:8.5px;letter-spacing:.04em}
+  .es-route{margin-top:34px}
+  .es-route span{font-size:10px;letter-spacing:.04em}
+  .es-route span em{font-size:7.5px}
+  .es-vert{display:none}
+  .intro .how{font-size:8.5px;letter-spacing:.12em;line-height:1.9}
+  .intro-gauge{top:42%;left:18px;right:auto;padding:0;gap:7px}
+  .g-track{height:12svh}
+  #introDepth{font-size:11px;min-width:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  #explore{transition:none}
+  .rv,.revealed .rv{opacity:1;transform:none;filter:none;transition:none}
+  .links .lk{stroke-dashoffset:0;transition:none}
+  .links .lk-fade,.links .lk-dot{opacity:var(--lo,1);transform:none;transition:none}
+  .es-ghost{opacity:1;animation:none;transition:none}
+  .es-kicker::after,.es-cell::before,.es-route::before{transform:none;transition:none}
+  .brand,.corner-tl,.corner-tr,.rule,#depthAxis,.axis-x,.footnote{transition:none}
+  .copy .sil-col{border-top-color:rgba(238,246,242,.22);transition:none}
+  #seaBg,.rays,.plate .media,.scroll-cue::after,
+  .intro-sea,.sun-glow,.surface-sheen,.intro-rays,.caustic-drift,.explore-bg-img,
+  .sea-slice,.explore-slice,.explore-glow,.explore-rays,.explore-caustics{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" tabindex="-1">
+    <p class="sr-only" id="srStatus" aria-live="polite"></p>
+    <!-- one ocean: each layer extends its station video's sampled
+         edge/corner colours outward; travel cross-fades the layers -->
+    <div id="seaBg" aria-hidden="true">
+      <div class="sea-layer" style="--tl:#074e87;--tc:#b3ceec;--tr:#487cb2;--ml:#02386a;--mr:#0772ac;--bl:#366b85;--bc:#6a8fa0;--br:#5c7485"></div>
+      <div class="sea-layer" style="--tl:#305d80;--tc:#5480a3;--tr:#083550;--ml:#043f60;--mr:#042b42;--bl:#0d2436;--bc:#1e2327;--br:#2d3033"></div>
+      <div class="sea-layer" style="--tl:#1b2432;--tc:#161f2e;--tr:#020610;--ml:#050d18;--mr:#00020a;--bl:#01050e;--bc:#00030c;--br:#000005"></div>
+      <div class="sea-layer" style="--tl:#04203b;--tc:#69a0bf;--tr:#0b2d4c;--ml:#011025;--mr:#02162f;--bl:#000511;--bc:#000d1e;--br:#000613"></div>
+      <div class="sea-layer" style="--tl:#3c7399;--tc:#edcbb5;--tr:#204d68;--ml:#06608c;--mr:#064b6a;--bl:#022b48;--bc:#034361;--br:#1d3440"></div>
+      <div class="sea-layer" style="--tl:#02243b;--tc:#5393b4;--tr:#1c5877;--ml:#010f1d;--mr:#03304a;--bl:#010207;--bc:#00060f;--br:#011322"></div>
+      <div class="sea-layer" style="--tl:#436885;--tc:#9caebf;--tr:#022848;--ml:#035077;--mr:#022c52;--bl:#011d38;--bc:#011e3b;--br:#011832"></div>
+    </div>
+    <div class="world" id="world">
+      <svg id="chart" aria-hidden="true"></svg>
+
+      <!-- 01 奇虾 -->
+      <section class="station" data-i="0" inert>
+        <figure class="plate">
+          <div class="media"><img class="poster-img" src="assets/poster-anomalocaris.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-anomalocaris.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="奇虾在浅海中游动，复眼与捕食附肢清晰"></video></div>
+        </figure>
+        <div class="copy">
+          <div class="q q-tl">
+            <div class="no-row"><span class="no">01<small>/ 06</small></span><span class="era-chip"><i></i>寒武纪</span></div>
+            <h2>奇虾</h2>
+            <div class="la">Anomalocaris</div>
+            <div class="ageviz"></div>
+          </div>
+          <div class="q q-tr lenviz" role="img" aria-label="奇虾体长剪影"></div>
+          <div class="q q-bl">
+            <div class="facts">
+            <p><span>武器</span>带刺的前附肢、柄上的复眼、两侧游泳叶</p>
+            <p><span>食物</span>推测以柔软的小型猎物为主，难以咬碎硬壳</p>
+            <p><span>身份</span>辐齿动物，节肢动物的远亲</p>
+            </div>
+          </div>
+          <div class="q q-br">
+            <div class="d-main"></div>
+          </div>
+          <div class="q q-voice"><p class="voice">海洋里较早的大型复眼，可能已在主动追逐猎物。</p></div>
+        </div>
+      </section>
+
+      <!-- 02 邓氏鱼 -->
+      <section class="station" data-i="1" inert>
+        <figure class="plate">
+          <div class="media"><img class="poster-img" src="assets/poster-dunkleosteus.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-dunkleosteus.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="邓氏鱼在深蓝海水中游动，装甲头颅与刃状颌"></video></div>
+        </figure>
+        <div class="copy">
+          <div class="q q-tl">
+            <div class="no-row"><span class="no">02<small>/ 06</small></span><span class="era-chip"><i></i>泥盆纪晚期</span></div>
+            <h2>邓氏鱼</h2>
+            <div class="la">Dunkleosteus terrelli</div>
+            <div class="ageviz"></div>
+          </div>
+          <div class="q q-tr lenviz" role="img" aria-label="邓氏鱼体长剪影"></div>
+          <div class="q q-bl">
+            <div class="facts">
+            <p><span>武器</span>头胸骨甲、骨质颚刃（没有真正的牙齿）</p>
+            <p><span>食物</span>其他盾皮鱼、早期鲨鱼、菊石</p>
+            <p><span>退场</span>泥盆纪末大灭绝，盾皮鱼全军覆没</p>
+            </div>
+          </div>
+          <div class="q q-br">
+            <div class="d-main"></div>
+          </div>
+          <div class="q q-voice"><p class="voice">没有牙齿，骨头磨成的刃就是它的剪刀。</p></div>
+        </div>
+      </section>
+
+      <!-- 03 旋齿鲨 -->
+      <section class="station deep" data-i="2" inert>
+        <figure class="plate">
+          <div class="media"><img class="poster-img" src="assets/poster-helicoprion.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-helicoprion.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="旋齿鲨在暗海中游动，口内螺旋齿盘"></video></div>
+        </figure>
+        <div class="copy">
+          <div class="q q-tl">
+            <div class="no-row"><span class="no">03<small>/ 06</small></span><span class="era-chip"><i></i>二叠纪</span></div>
+            <h2>旋齿鲨</h2>
+            <div class="la">Helicoprion</div>
+            <div class="ageviz"></div>
+          </div>
+          <div class="q q-tr lenviz" role="img" aria-label="旋齿鲨体长剪影"></div>
+          <div class="q q-bl">
+            <div class="facts">
+            <p><span>武器</span>下颌内的螺旋齿盘，牙齿终生不脱落</p>
+            <p><span>身份</span>不是真鲨鱼，近亲是今天的银鲛</p>
+            <p><span>化石</span>几乎只有齿盘，身体靠亲戚推测复原</p>
+            </div>
+          </div>
+          <div class="q q-br">
+            <div class="d-main"></div>
+          </div>
+          <div class="q q-voice"><p class="voice">一生的牙齿卷成螺旋，藏在下颌深处。</p></div>
+        </div>
+      </section>
+
+      <!-- 04 滑齿龙 -->
+      <section class="station" data-i="3" inert>
+        <figure class="plate">
+          <div class="media"><img class="poster-img" src="assets/poster-pliosaurus.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-pliosaurus.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="滑齿龙四鳍划水游动，短颈巨头"></video></div>
+        </figure>
+        <div class="copy">
+          <div class="q q-tl">
+            <div class="no-row"><span class="no">04<small>/ 06</small></span><span class="era-chip"><i></i>侏罗纪晚期</span></div>
+            <h2>滑齿龙</h2>
+            <div class="la">Pliosaurus</div>
+            <div class="ageviz"></div>
+          </div>
+          <div class="q q-tr lenviz" role="img" aria-label="滑齿龙体长剪影"></div>
+          <div class="q q-bl">
+            <div class="facts">
+            <p><span>武器</span>短颈巨头、圆锥齿、四只鳍状肢划水</p>
+            <p><span>食物</span>鱼类、菊石、其他海洋爬行动物</p>
+            <p><span>身份</span>海洋爬行动物，不是恐龙，用肺呼吸</p>
+            </div>
+          </div>
+          <div class="q q-br">
+            <div class="d-main"></div>
+          </div>
+          <div class="q q-voice"><p class="voice">不靠摆尾，靠四只鳍划出统治力。</p></div>
+        </div>
+      </section>
+
+      <!-- 05 沧龙 -->
+      <section class="station" data-i="4" inert>
+        <figure class="plate">
+          <div class="media"><img class="poster-img" src="assets/poster-mosasaurus.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-mosasaurus.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="沧龙以 S 形摆动长尾游动"></video></div>
+        </figure>
+        <div class="copy">
+          <div class="q q-tl">
+            <div class="no-row"><span class="no">05<small>/ 06</small></span><span class="era-chip"><i></i>白垩纪晚期</span></div>
+            <h2>沧龙</h2>
+            <div class="la">Mosasaurus</div>
+            <div class="ageviz"></div>
+          </div>
+          <div class="q q-tr lenviz" role="img" aria-label="沧龙体长剪影"></div>
+          <div class="q q-bl">
+            <div class="facts">
+            <p><span>武器</span>弯曲的圆锥齿、强壮长尾、双叶尾鳍</p>
+            <p><span>食物</span>鱼类、海龟、菊石</p>
+            <p><span>退场</span>6600万年前与恐龙一同灭绝</p>
+            </div>
+          </div>
+          <div class="q q-br">
+            <div class="d-main"></div>
+          </div>
+          <div class="q q-voice"><p class="voice">最后的浅海之王，没能熬过那颗小行星。</p></div>
+        </div>
+      </section>
+
+      <!-- 06 巨齿鲨 -->
+      <section class="station mid-deep" data-i="5" inert>
+        <figure class="plate">
+          <div class="media"><img class="poster-img" src="assets/poster-megalodon.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-megalodon.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="巨齿鲨向右游动，尾鳍左右摆动"></video></div>
+        </figure>
+        <div class="copy">
+          <div class="q q-tl">
+            <div class="no-row"><span class="no">06<small>/ 06</small></span><span class="era-chip"><i></i>中新世至上新世</span></div>
+            <h2>巨齿鲨</h2>
+            <div class="la">Otodus megalodon</div>
+            <div class="ageviz"></div>
+          </div>
+          <div class="q q-tr lenviz" role="img" aria-label="巨齿鲨体长剪影"></div>
+          <div class="q q-bl">
+            <div class="facts">
+            <p><span>武器</span>锯齿三角牙，齿冠可达约18厘米</p>
+            <p><span>食物</span>鲸类等大型海洋哺乳动物</p>
+            <p><span>退场</span>海水变冷、猎物减少，原因尚无定论</p>
+            </div>
+          </div>
+          <div class="q q-br">
+            <div class="d-main"></div>
+          </div>
+          <div class="q q-voice"><p class="voice">以鲸为食的巨鲨，牙齿大如手掌。</p></div>
+        </div>
+      </section>
+
+      <!-- 现代尾声 虎鲸 -->
+      <section class="station" data-i="6" inert>
+        <figure class="plate">
+          <div class="media"><img class="poster-img" src="assets/poster-orca.webp" alt="" aria-hidden="true"><video class="creature" data-src="assets/video-orca.mp4" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture role="img" aria-label="虎鲸向右游动，黑白体色，尾鳍上下摆动"></video></div>
+        </figure>
+        <div class="copy">
+          <div class="q q-tl">
+            <div class="no-row"><span class="no no-word">尾声</span><span class="era-chip"><i></i>现生</span></div>
+            <h2>虎鲸</h2>
+            <div class="la">Orcinus orca · 现代尾声</div>
+            <div class="ageviz"></div>
+          </div>
+          <div class="q q-tr lenviz" role="img" aria-label="虎鲸体长剪影"></div>
+          <div class="q q-bl">
+            <div class="facts">
+            <p><span>武器</span>群体协作、学习与传授捕猎技巧</p>
+            <p><span>食物</span>鱼类、海豹、鲸类，因群体而异</p>
+            <p><span>身份</span>最大的海豚科动物，哺乳动物</p>
+            </div>
+          </div>
+          <div class="q q-br">
+            <div class="d-main"></div>
+          </div>
+          <div class="q q-voice"><p class="voice">今天的王座，靠的不是体型，是群体与学习。</p></div>
+        </div>
+      </section>
+    </div>
+
+
+    <!-- museum register: corner labels, ticked rules, fixed depth
+         axis with travelling marker (ticks/dots built in JS) -->
+    <div class="corner corner-tl" aria-hidden="true">海洋顶级掠食者</div>
+    <div class="corner corner-tr" aria-hidden="true">水层 0—200 米 · 时间五亿年</div>
+    <div class="rule rule-top" aria-hidden="true"></div>
+    <div class="rule rule-bottom" aria-hidden="true"></div>
+    <div id="depthAxis" aria-hidden="true"><div id="depthMarker"><i></i></div></div>
+
+    <div class="brand" aria-hidden="true">
+      <div class="t">深渊纪元</div>
+      <div class="s">TIME × DEPTH</div>
+    </div>
+    <div class="readout" aria-hidden="true">
+      <div class="era" id="rEra">寒武纪</div>
+      <div class="depth-row"><span id="rDepth">25</span><small>米 · 水层</small></div>
+    </div>
+
+
+    <div class="axis-x" aria-hidden="true">
+      <div class="track" id="axisTrack"><div class="fill" id="axisFill"></div><div id="timeMarker"></div></div>
+    </div>
+
+    <button id="soundBtn" type="button" inert aria-pressed="false" aria-label="开关水下环境声">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>
+        <path class="waves-path" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+      </svg>
+      <span id="soundLabel">水下声 · 关</span>
+    </button>
+
+    <button id="nextBtn" type="button" inert aria-label="下一处">
+      <span id="nextLabel">奇虾 ›</span>
+    </button>
+
+    <div class="rays" id="rays" aria-hidden="true"></div>
+    <canvas id="snow" aria-hidden="true"></canvas>
+
+    <!-- opening: scroll into the sea; title pinned, water rises over it -->
+    <div class="intro is-live" id="intro">
+      <div class="intro-photo" id="introPhoto" aria-hidden="true">
+        <div class="intro-sea">
+          <div class="intro-img"></div>
+          <div class="sea-slice slice-1"></div>
+          <div class="sea-slice slice-2"></div>
+          <div class="sea-slice slice-3"></div>
+          <div class="sea-slice slice-4"></div>
+          <div class="sun-glow"></div>
+          <div class="surface-sheen"></div>
+          <div class="intro-rays"></div>
+          <div class="caustic-drift"></div>
+          <canvas id="glitter"></canvas>
+        </div>
+      </div>
+      <div class="horizon" id="horizon" aria-hidden="true"><span>0 米 · 海平线</span></div>
+      <div class="intro-register" aria-hidden="true">
+        <span class="ir-left">海洋顶级掠食者</span>
+        <span>TIME × DEPTH</span>
+        <span>海面 · <b>0 米</b></span>
+      </div>
+      <div class="intro-title">
+        <p class="kicker">寒武纪 — 今天 · 五亿年</p>
+        <h1>深渊纪元</h1>
+        <p class="latin">Epochs of the Abyss</p>
+        <p class="latin-sub"><span>APEX PREDATORS OF SIX EPOCHS</span><span class="ls-sep"> · </span><span>500 MILLION YEARS</span></p>
+        <p class="sub"><span class="nb">五亿年间，</span><span class="nb">海洋的王座从未空缺，</span><br><span class="nb">只是坐上去的</span><span class="nb">从来不是同一种生命。</span></p>
+        <p class="credit"><b>周陈良</b><span>艺科02</span><span class="cr-sep" aria-hidden="true">·</span><span>学号 2024206975</span></p>
+      </div>
+      <div class="intro-timeline" aria-label="六个时代">
+        <span class="q-label">六个时代 ＋ 现代尾声</span>
+        <ol>
+          <li><b>奇虾</b><span>寒武纪 · 约5.2亿年前</span></li>
+          <li><b>邓氏鱼</b><span>泥盆纪 · 约3.6亿年前</span></li>
+          <li><b>旋齿鲨</b><span>二叠纪 · 约2.8亿年前</span></li>
+          <li><b>滑齿龙</b><span>侏罗纪 · 约1.5亿年前</span></li>
+          <li><b>沧龙</b><span>白垩纪 · 约7400万年前</span></li>
+          <li><b>巨齿鲨</b><span>中新世 · 约1200万年前</span></li>
+          <li><b>虎鲸</b><span>尾声 · 今天</span></li>
+        </ol>
+      </div>
+      <div class="intro-depth" aria-label="水层">
+        <span class="q-label">水层</span>
+        <p><span class="nb">从阳光照亮的浅海，</span><span class="nb">到弱光笼罩的深处——</span><b>王座随水层更替</b>，<span class="nb">每一种生命各有其位。</span></p>
+        <div class="depth-ruler" aria-hidden="true">
+          <i style="left:7.5%"></i><i style="left:12.5%"></i><i style="left:15%"></i>
+          <i style="left:calc(20% - 4px);background:#93d67e"></i><i style="left:calc(20% + 4px);background:#9fe3ff"></i><i style="left:30%"></i><i style="left:50%"></i>
+          <span style="left:0;transform:none">0 米 · 海面</span>
+          <span style="left:50%">100</span>
+          <span style="left:100%;transform:translateX(-100%)">200 米</span>
+        </div>
+        <p class="depth-cap"><span class="dc-40">40 米双点 · 滑齿龙与虎鲸同层</span><br>水层为生态推测示意</p>
+      </div>
+      <div class="intro-band-rule" aria-hidden="true"></div>
+      <div class="intro-route" aria-hidden="true">
+        <span class="q-label">五亿年</span>
+        <p class="ir-line">每一次更替，都是一次<b>灭绝与新生</b></p>
+      </div>
+      <div class="sea-rise" id="seaRise">
+        <div class="surface" aria-hidden="true"></div>
+      </div>
+      <div class="dark-veil" id="darkVeil"></div>
+      <div class="explore-bg" id="exploreBg" aria-hidden="true"><div class="explore-bg-img">
+        <div class="explore-base"></div>
+        <div class="explore-slice e-slice-1"></div>
+        <div class="explore-slice e-slice-2"></div>
+        <div class="explore-slice e-slice-3"></div>
+        <div class="explore-slice e-slice-4"></div>
+        <div class="explore-glow"></div>
+        <div class="explore-rays"></div>
+        <div class="explore-caustics"></div>
+      </div></div>
+      <div class="explore-screen" id="exploreScreen" inert>
+        <div class="es-ghost" aria-hidden="true">五亿年</div>
+        <p class="es-kicker rv rv-t" style="--rd:0ms"><b>02 / 09</b>第一站 · 寒武纪浅海</p>
+        <h2><span class="es-line rv rv-l rv-f" style="--rd:160ms">下潜五亿年</span><span class="es-line es-line2 rv rv-l rv-f" style="--rd:360ms">探索<em>开始</em></span></h2>
+        <p class="es-sub rv rv-b rv-f" style="--rd:580ms">六个时代的顶级掠食者依次登场，<br>最后是今天的虎鲸。<b>王座几度易主，海洋始终在场。</b></p>
+        <div class="es-data">
+          <div class="es-cell rv rv-b rv-f" style="--cell:#6fd3c5;--rd:780ms">
+            <span class="q-label">深度 · DEPTH</span>
+            <div class="es-big"><b data-count="25" data-delay="780">25</b><small>米</small></div>
+            <div class="es-note">奇虾的水层</div>
+          </div>
+          <div class="es-cell rv rv-b rv-f" style="--cell:#ffd98a;--rd:940ms">
+            <span class="q-label">距今 · AGE</span>
+            <div class="es-big"><b data-count="5.2" data-dec="1" data-delay="940">5.2</b><small>亿年</small></div>
+            <div class="es-note">寒武纪</div>
+          </div>
+          <div class="es-cell rv rv-b rv-f" style="--cell:#9fe3ff;--rd:1100ms">
+            <span class="q-label">站点 · STATIONS</span>
+            <div class="es-big"><b data-count="7" data-pad="1" data-delay="1100">07</b><small>站</small></div>
+            <div class="es-note">六个时代 ＋ 尾声</div>
+          </div>
+        </div>
+        <div class="es-route" aria-label="生物顺序">
+          <span class="rv rv-b" style="--dot:#6fd3c5;--rd:1340ms"><i></i>奇虾<em>5.2亿年前</em></span>
+          <span class="rv rv-b" style="--dot:#82aedd;--rd:1465ms"><i></i>邓氏鱼<em>3.6亿年前</em></span>
+          <span class="rv rv-b" style="--dot:#b7a6e8;--rd:1590ms"><i></i>旋齿鲨<em>2.8亿年前</em></span>
+          <span class="rv rv-b" style="--dot:#93d67e;--rd:1715ms"><i></i>滑齿龙<em>1.5亿年前</em></span>
+          <span class="rv rv-b" style="--dot:#eab45c;--rd:1840ms"><i></i>沧龙<em>7400万年前</em></span>
+          <span class="rv rv-b" style="--dot:#ef8a6d;--rd:1965ms"><i></i>巨齿鲨<em>1200万年前</em></span>
+          <span class="rv rv-b" style="--dot:#9fe3ff;--rd:2090ms"><i></i>虎鲸<em>今天</em></span>
+        </div>
+        <div class="es-vert rv rv-r" style="--rd:1700ms" aria-hidden="true">王座更替 · 海洋始终在场</div>
+      </div>
+      <div class="intro-gauge" id="introGauge" aria-hidden="true">
+        <span class="g-label">深度</span>
+        <span class="g-track"><span class="g-fill" id="gaugeFill"></span><span class="g-dot" id="gaugeDot"></span></span>
+        <span id="introDepth">0<small>米</small></span>
+      </div>
+      <div class="intro-bottom" id="introBottom">
+        <div class="scroll-cue" id="scrollCue" aria-hidden="true"></div>
+        <button id="explore" type="button">开始探索<span class="ex-arrow" aria-hidden="true">↓</span></button>
+      </div>
+    </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var clamp = function(v,a,b){ return Math.min(b, Math.max(a, v)); };
+  var lerp = function(a,b,t){ return a + (b-a)*t; };
+  var smoother = function(t){ t = clamp(t,0,1); return t*t*t*(t*(t*6-15)+10); };
+  /* opacity writes: continuous values (coarse quantising read as
+     flicker/stepping in the sea cross-fade), skipped when unchanged */
+  function setO(el, v){
+    v = Math.round(clamp(v,0,1) * 1000) / 1000;
+    if (el._o !== v){ el._o = v; el.style.opacity = v; }
+  }
+  var tick = 0; /* frame counter, for degrading canvas work while travelling */
+  /* tap-glide easing: accelerate, cruise at steady speed, decelerate
+     (trapezoidal velocity profile, integrated) — reads as a camera
+     travelling, not a UI element easing */
+  function glideEase(t){
+    t = clamp(t, 0, 1);
+    var a = 0.26, vmax = 1 / (1 - a);
+    if (t < a) return vmax * t * t / (2 * a);
+    if (t > 1 - a){ var u = 1 - t; return 1 - vmax * u * u / (2 * a); }
+    return vmax * (t - a / 2);
+  }
+
+  /* stations: depth = living water layer (ecological estimate, schematic);
+     len = representative body length in metres for the scale bars */
+  var ST = [
+    { era:"寒武纪",     depth:25,  year:520, len:0.36, light:0.82,
+      lenBig:"0.34–0.38", lenVal:"0.36", lenNote:"米 · 不含附肢与尾扇", depthNote:"阳光充足的浅海上层" },
+    { era:"泥盆纪晚期",   depth:15,  year:360, len:3.4, light:1.00,
+      lenBig:"3.4", lenVal:"3.4", lenNote:"最大约4.1米", depthNote:"最接近海面" },
+    { era:"二叠纪",     depth:100, year:280, len:6.5, light:0.08,
+      lenBig:"5–8", lenVal:"5–8", lenNote:"米 · 由齿盘推测", depthNote:"推测最深 · 弱光" },
+    { era:"侏罗纪晚期",   depth:40,  year:150, len:11, light:0.52,
+      lenBig:"10–12", lenVal:"10–12", lenNote:"米 · 代表体长", depthNote:"须浮上海面换气" },
+    { era:"白垩纪晚期",   depth:30,  year:74, len:11.5,  light:0.72,
+      lenBig:"11–12", lenVal:"11–12", lenNote:"米 · 代表体长", depthNote:"白垩纪的浅海" },
+    { era:"中新世至上新世",     depth:60,  year:12, len:16.5,  light:0.28,
+      lenBig:"15–18", lenVal:"15–18", lenNote:"米 · 六个时代中最大", depthNote:"较深水层巡游" },
+    { era:"今天 · 尾声", depth:40, year:0, len:8,   light:0.90,
+      lenBig:"8", lenVal:"8", lenNote:"雄性可达约9.8米", depthNote:"近表层活动 · 群体巡游" }
+  ];
+  var ERAS = ["寒武纪","泥盆纪","二叠纪","侏罗纪","白垩纪","中新世","今天"];
+  var NAMES = ["奇虾","邓氏鱼","旋齿鲨","滑齿龙","沧龙","巨齿鲨","虎鲸"];
+
+  var stage = document.getElementById("stage"),
+      world = document.getElementById("world"),
+      chart = document.getElementById("chart"),
+      intro = document.getElementById("intro"),
+      rEra = document.getElementById("rEra"),
+      rDepth = document.getElementById("rDepth"),
+      depthAxis = document.getElementById("depthAxis"),
+      depthMarker = document.getElementById("depthMarker"),
+      depthMarkerDot = depthMarker.querySelector("i"),
+      axisTrack = document.getElementById("axisTrack"),
+      axisFill = document.getElementById("axisFill"),
+      timeMarker = document.getElementById("timeMarker"),
+      nextBtn = document.getElementById("nextBtn"),
+      nextLabel = document.getElementById("nextLabel"),
+      seaLayers = Array.prototype.slice.call(document.querySelectorAll(".sea-layer")),
+      rays = document.getElementById("rays"),
+      stations = Array.prototype.slice.call(document.querySelectorAll(".station"));
+
+  /* ---- museum data system, built once from the same numbers ----
+     TL: hero age + species span on a 520 Myr bar. TR: hero length +
+     seven silhouettes and a 1.7 m human at one true scale. BR: hero
+     depth + position on a 0–200 m bar. Era colour ties each station
+     to its timeline node and depth-axis dot. */
+  var ERA_HEX = ["#6fd3c5","#82aedd","#b7a6e8","#93d67e","#eab45c","#ef8a6d","#9fe3ff"];
+  var ERA_RGB = ERA_HEX.map(function(h){
+    return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+  });
+  var AGE = [
+    { big:"5.2", unit:"亿年前", range:"约5.2–5.05亿年前", span:[520,505] },
+    { big:"3.6", unit:"亿年前", range:"约3.75–3.59亿年前", span:[375,359] },
+    { big:"2.8", unit:"亿年前", range:"约2.9–2.7亿年前", span:[290,270] },
+    { big:"1.5", unit:"亿年前", range:"约1.54–1.47亿年前", span:[154,147] },
+    { big:"7400", unit:"万年前", range:"约8200–6600万年前", span:[82,66] },
+    { big:"1200", unit:"万年前", range:"约2300–360万年前", span:[23,3.6] },
+    { big:"今天", unit:"", range:"现生 · 全球各大洋", span:[0,0] }
+  ];
+  var AGE_SHORT = ["5.2亿年前","3.6亿年前","2.8亿年前","1.5亿年前","7400万年前","1200万年前","今天"];
+  var ZONE = ["透光层 · 阳光充足","透光层 · 最接近海面","弱光层边缘 · 推测最深",
+    "透光层 · 须浮上海面换气","透光层 · 白垩纪浅海","透光层下层 · 较深巡游","透光层 · 近表层巡游"];
+  var LEN_REP = ["0.36","3.4","6.5","11","11.5","16.5","8"];
+  /* data-to-creature link geometry, in % of the video frame,
+     read off the loop posters (the animals hold station in their
+     loops, so a fixed ring stays on the part). Three lines only,
+     each routed through its own open water so none crosses
+     another and none passes through the body:
+     part = the weapon/feature's EDGE (ring centred there, half
+     in the water), ctrl = leader control point keeping the
+     curve in clear water, mob = where the short phone leader
+     ends, extent = nose-to-tail span, ruler/rulerY = the clear
+     water band the length ruler floats in (below the animal, or
+     above it where the weapon leader owns the bottom water). */
+  var LINK = [
+    { part:[16,58], ctrl:[6,78],  mob:[7,74],  extent:[14,89], ruler:"bottom", rulerY:95 },   /* 附肢 */
+    { part:[11,52], ctrl:[4,74],  mob:[4,68],  extent:[10,92], ruler:"bottom", rulerY:95 },   /* 骨刃 */
+    { part:[72,62], ctrl:[36,98], mob:[80,76], extent:[3,87],  ruler:"top",    rulerY:12 },   /* 齿盘 */
+    { part:[27,86], ctrl:[14,92], mob:[15,90], extent:[5,90],  ruler:"bottom", rulerY:93.5 }, /* 鳍肢 */
+    { part:[24,13], ctrl:[6,52],  mob:[13,24], extent:[13,91], ruler:"top",    rulerY:4.5 },  /* 尾鳍 */
+    { part:[66,79], ctrl:[36,98], mob:[74,90], extent:[10,91], ruler:"top",    rulerY:4.5 },  /* 齿 */
+    { part:[43,20], ctrl:[8,54],  mob:[34,12], extent:[16,82], ruler:"bottom", rulerY:92 }    /* 背鳍 */
+  ];
+  /* side-profile silhouettes, head right, one 120×32 box each;
+     rendered width is body length on the shared 0–18 m scale */
+  var SIL = [
+    '<path d="M6,21 Q26,7 56,7 Q86,7 104,2 L114,0 L108,9 Q116,9 111,15 Q92,23 62,24 Q36,25 20,29 L11,31 Q17,25 6,21 Z"/><path d="M94,15 Q104,22 99,31 L92,29 Q97,22 90,17 Z"/><circle cx="90" cy="8" r="3.2"/>',
+    '<path d="M116,15 Q111,4 90,3 Q64,2 47,9 L17,5 L28,15 L15,27 L44,22 Q70,28 93,26 Q112,24 116,15 Z"/><path d="M80,23 L67,31 L90,27 Z"/>',
+    '<path d="M3,18 L19,10 Q52,2 84,8 L113,14 Q116,18 107,20 L84,24 Q50,28 24,24 L9,30 L13,20 L3,26 Z"/><path d="M50,7 L58,0 L65,8 Z"/><path d="M71,23 L60,31 L81,25 Z"/><circle cx="99" cy="17" r="4.6" fill="rgba(4,20,31,.85)"/>',
+    '<path d="M5,20 Q30,10 62,9 L96,10 Q115,11 117,16 Q115,20 98,20 L70,21 Q40,24 17,24 Z"/><path d="M77,20 L62,31 L85,24 Z"/><path d="M35,22 L20,31 L45,25 Z"/>',
+    '<path d="M2,7 L16,14 Q44,8 74,10 L104,13 Q117,15 115,19 Q101,23 76,22 Q44,23 24,20 L7,25 L13,16 Z"/><path d="M81,21 L68,30 L91,24 Z"/>',
+    '<path d="M3,16 L18,8 Q54,0 86,7 L115,15 Q111,21 92,23 Q54,28 26,23 L11,30 L15,19 L3,25 Z"/><path d="M54,5 L63,0 L68,7 Z"/><path d="M75,22 L62,31 L85,24 Z"/>',
+    '<path d="M7,18 Q24,8 52,7 L58,0 L64,8 Q92,10 108,16 Q115,20 104,23 Q72,27 40,24 L17,26 L23,19 L9,24 Z"/><path d="M79,22 L68,30 L89,24 Z"/>'
+  ];
+  var SIL_HUMAN = '<circle cx="10" cy="3.4" r="3.2"/><path d="M6.8,8.5 h6.4 l1,10.5 h-2.6 L11,31.5 H8.8 L8,19 H5.8 Z"/>';
+  function silSvg(j){
+    if (ST[j].len < 1) return '<span class="sil-dot"></span>';
+    var w = (ST[j].len / 18 * 100).toFixed(1);
+    return '<svg viewBox="0 0 120 32" style="width:' + w + '%" aria-hidden="true">'
+      + '<g fill="currentColor">' + SIL[j] + '</g></svg>';
+  }
+  stations.forEach(function(st, i){
+    /* TL age */
+    var age = AGE[i], bar = '<div class="age-bar"><span class="ab-track"></span>';
+    if (age.span[0] > 0){
+      var x1 = (520 - age.span[0]) / 520 * 100, x2 = (520 - age.span[1]) / 520 * 100;
+      bar += '<span class="ab-seg" style="left:' + x1.toFixed(1) + '%;width:'
+        + Math.max(1.2, x2 - x1).toFixed(1) + '%"></span>';
+    } else {
+      bar += '<span class="ab-dot" style="left:100%"></span>';
+    }
+    [[500,"5亿"],[300,"3亿"],[0,"今天"]].forEach(function(tk){
+      var x = (520 - tk[0]) / 520 * 100;
+      bar += '<span class="ab-tick" style="left:' + x.toFixed(1) + '%"></span>'
+        + '<span class="ab-lab" style="left:' + x.toFixed(1) + '%'
+        + (tk[0] === 0 ? ';transform:translateX(-100%)' : '') + '">' + tk[1] + '</span>';
+    });
+    bar += '</div>';
+    st.querySelector(".ageviz").innerHTML =
+      '<span class="q-label">距今 · AGE</span>'
+      + '<div class="age-big' + (age.unit ? '' : ' word') + '">' + age.big
+      + (age.unit ? '<small>' + age.unit + '</small>' : '') + '</div>'
+      + '<div class="age-range">' + age.range + '</div>' + bar;
+
+    /* TR length + silhouettes */
+    var rows = NAMES.map(function(name, j){
+      return '<div class="sil-row' + (j === i ? " on" : "") + '">'
+        + '<div class="sil-lab"><span class="sn">' + name + '</span>'
+        + '<span class="sv">' + ST[j].lenVal + ' 米</span></div>'
+        + '<div class="sil-track">' + silSvg(j) + '</div></div>';
+    }).join("");
+    rows += '<div class="sil-row"><div class="sil-lab"><span class="sn">人</span>'
+      + '<span class="sv">1.7 米</span></div><div class="sil-track">'
+      + '<svg viewBox="0 0 20 32" aria-hidden="true"><g fill="currentColor">'
+      + SIL_HUMAN + '</g></svg></div></div>';
+    var lenNote = ST[i].lenBig.indexOf("–") >= 0
+      ? ST[i].lenBig + " " + ST[i].lenNote : ST[i].lenNote;
+    st.querySelector(".lenviz").innerHTML =
+      '<span class="q-label">体长 · LENGTH</span>'
+      + '<div class="len-big">' + LEN_REP[i] + '<small>米</small></div>'
+      + '<div class="len-note">' + lenNote + '</div>'
+      + '<div class="sil-col">' + rows + '</div>';
+
+    /* BR depth */
+    var dp = (ST[i].depth / 200 * 100).toFixed(1);
+    st.querySelector(".d-main").innerHTML =
+      '<span class="q-label">水层 · DEPTH</span>'
+      + '<div class="d-big">' + ST[i].depth + '<small>米</small></div>'
+      + '<div class="d-note">' + ZONE[i] + '</div>'
+      + '<div class="d-bar"><span class="db-track"></span>'
+      + '<span class="db-fill" style="width:' + dp + '%"></span>'
+      + '<span class="db-dot" style="left:' + dp + '%"></span>'
+      + '<span class="db-lab" style="left:0">0 米 · 海面</span>'
+      + '<span class="db-lab" style="right:0">200 米</span></div>'
+      + '<div class="d-schematic">水层为生态推测示意</div>';
+
+    /* assembly order: name/latin -> age -> length -> depth ->
+       silhouettes -> facts -> voice, each part flying in from its
+       own corner (see .rv-*), groups ~200 ms apart, sub-items
+       trailing inside their group */
+    function rv(el, delay, dir, focus){
+      if (!el) return;
+      el.classList.add("rv", dir);
+      if (focus) el.classList.add("rv-f");
+      el.style.setProperty("--rd", delay + "ms");
+    }
+    rv(st.querySelector(".no-row"), 0, "rv-tl");
+    rv(st.querySelector("h2"), 80, "rv-tl", true);
+    rv(st.querySelector(".la"), 160, "rv-tl");
+    rv(st.querySelector(".ageviz"), 260, "rv-tl", true);
+    var lenviz = st.querySelector(".lenviz");
+    rv(lenviz.querySelector(".q-label"), 460, "rv-tr");
+    rv(lenviz.querySelector(".len-big"), 520, "rv-tr", true);
+    rv(lenviz.querySelector(".len-note"), 580, "rv-tr");
+    rv(st.querySelector(".d-main"), 740, "rv-br", true);
+    var silCol = lenviz.querySelector(".sil-col");
+    silCol.style.setProperty("--rd", "920ms");
+    Array.prototype.forEach.call(silCol.querySelectorAll(".sil-row"),
+      function(row, j){ rv(row, 920 + j * 70, "rv-tr"); });
+    Array.prototype.forEach.call(st.querySelectorAll(".facts p"),
+      function(p, j){ rv(p, 1180 + j * 140, "rv-bl"); });
+    var voiceEl = st.querySelector(".voice");
+    rv(voiceEl, 1560, "rv-b", true);
+    voiceEl.style.setProperty("--ry", "14px"); /* short rise: never crosses the facts */
+  });
+
+  /* fixed depth axis: continuous ticks, every station dotted in its
+     era colour, diamond marker driven by interpolated depth */
+  var axisDots = [];
+  (function buildDepthAxis(){
+    var h = "";
+    for (var d = 0; d <= 200; d += 25){
+      var major = d % 50 === 0;
+      h += '<span class="' + (major ? "dt-tick" : "dt-minor")
+        + '" style="top:' + (d / 2) + '%"></span>';
+      if (major){
+        var lab = d === 0 ? "0 米" : String(d);
+        h += '<span class="dt-label' + (d === 50 || d === 150 ? " mid" : "")
+          + '" style="top:' + (d / 2) + '%">' + lab + '</span>';
+      }
+    }
+    depthAxis.insertAdjacentHTML("afterbegin", h);
+    ST.forEach(function(s2, j){
+      var dot = document.createElement("span");
+      dot.className = "axis-dot";
+      dot.style.top = (s2.depth / 2) + "%";
+      if (s2.depth === 40) dot.style.left = (j === 3 ? -7 : 7) + "px"; /* 滑齿龙/虎鲸同层 */
+      dot.style.setProperty("--dot", ERA_HEX[j]);
+      depthAxis.appendChild(dot);
+      axisDots.push(dot);
+    });
+  })();
+
+  /* bottom time-axis nodes: name above, era · age below, era colour */
+  var dots = NAMES.map(function(name, i){
+    var d = document.createElement("div");
+    d.className = "dot";
+    d.style.left = (i/6*100) + "%";
+    d.style.setProperty("--dot", ERA_HEX[i]);
+    d.innerHTML = "<span>" + name + "</span><em>" + (i === 6 ? "尾声 · 今天" : ERAS[i] + " · " + AGE_SHORT[i]) + "</em>";
+    axisTrack.appendChild(d);
+    return d;
+  });
+
+  /* cached station parts: applyFrame runs every frame, no DOM queries in it */
+  var stParts = stations.map(function(st){
+    return { el: st, copy: st.querySelector(".copy"),
+      plate: st.querySelector(".plate"),
+      shown: true, copyO: -1, plateO: -1, tf: "" };
+  });
+
+
+  /* ---------- layout: world geometry ---------- */
+  var VW = 0, VH = 0, spacing = 0, stW = 0, axisTrackW = 0, nodeX = [], nodeY = [], plateY = [],
+      segLen = [], totalLen = 0, routeEl = null, travelledEl = null, nodeEls = [],
+      copyWg = 0;
+
+  /* true linear depth scale: 0 m surface to 200 m seabed spans
+     DEPTH_SPAN viewport heights, so vertical gaps are in real
+     proportion (Dunkleosteus 15 m to Helicoprion 100 m = 85 m
+     ≈ 0.89 screen heights on desktop) and the route runs steep;
+     axis ticks and nodes share this one mapping */
+  var DEPTH_SPAN = 2.1;
+  function depthY(d){ return VH * (0.12 + (d/200) * DEPTH_SPAN); }
+  var ANCHOR = 0.36; /* current node sits at 36% of viewport height */
+
+  /* ---- data-to-creature links, rebuilt with the layout ----
+     Coordinates are copy-local: when a station is centred the copy
+     box is exactly the screen (capped at 1900px wide), so screen
+     points convert by the copy's left offset, and zone anchors
+     come from offset chains (layout positions, unaffected by the
+     reveal transforms or the camera). Three lines, three waters,
+     no crossings: ruler in the clear band above/below the body,
+     depth line in the right-bottom water, weapon leader curving
+     through the left/bottom water to the part's edge. Grow order
+     follows the assembly: ruler 640ms, depth 950ms, weapon
+     leader 1300ms, ring lands ~2050ms. */
+  function relTo(el, copy){
+    var x = 0, y = 0, n = el;
+    while (n && n !== copy){ x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return { x:x, y:y, w:el.offsetWidth, h:el.offsetHeight };
+  }
+  function buildLinks(mobile){
+    /* plate geometry, mirroring the CSS breakpoints */
+    var pw, cy;
+    if (mobile){ pw = Math.min(VW, VH * 1.778); cy = VH * 0.45; }
+    else if (VH <= 500){ pw = Math.min(VW * 0.56, VH * 1.5); cy = VH * 0.48; }
+    else if (VW <= 1100){ pw = Math.min(VW * 0.66, VH * 1.32); cy = VH * 0.48; }
+    else { pw = Math.min(VW * 0.74, VH * 1.32); cy = VH * 0.48; }
+    var ph = pw * 9 / 16, fx = VW / 2 - pw / 2, fy = cy - ph / 2;
+    var offX = (VW - copyWg) / 2;
+    var axisX = depthAxis.offsetLeft - offX,
+        axisY = depthAxis.offsetTop, axisH = depthAxis.offsetHeight;
+    stations.forEach(function(st, i){
+      var copy = st.querySelector(".copy");
+      var svg = st.querySelector(".links");
+      if (!svg){
+        svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "links");
+        svg.setAttribute("aria-hidden", "true");
+        copy.insertBefore(svg, copy.firstChild);
+      }
+      svg.setAttribute("viewBox", "0 0 " + copyWg + " " + VH);
+      var L = LINK[i], era = ERA_HEX[i];
+      function P(pt){ return [fx + pt[0] / 100 * pw - offX, fy + pt[1] / 100 * ph]; }
+      function f(n){ return n.toFixed(1); }
+      function line(d, color, w, op, delay, dur){
+        var stl = ' style="--ld:' + delay + 'ms;--ldur:' + dur + 'ms"';
+        return '<path class="lk" pathLength="100" d="' + d
+          + '" stroke="#02141f" stroke-width="' + (w + 1.7)
+          + '" stroke-opacity="0.35"' + stl + '/>'
+          + '<path class="lk" pathLength="100" d="' + d
+          + '" stroke="' + color + '" stroke-width="' + w
+          + '" stroke-opacity="' + op + '"' + stl + '/>';
+      }
+      var s = "";
+      var rx0 = P([L.extent[0], 0])[0], rx1 = P([L.extent[1], 0])[0];
+
+      /* 1 · body-length ruler: spans the nose-to-tail extent in
+         the clear water band above or below the animal (per
+         station, see LINK), major ticks only, end labels below
+         the line. Nothing else enters that band. */
+      var ry = fy + L.rulerY / 100 * ph;
+      var tickDir = L.ruler === "top" ? 1 : -1;
+      s += line("M" + f(rx0) + " " + f(ry) + " H" + f(rx1), "#eef6f2", 1, .8, 640, 820);
+      var len = ST[i].len, step = len < 1 ? 0.1 : len <= 4 ? 1 : len <= 8 ? 2 : 5, m, tx;
+      for (m = 0; m <= len + 0.001; m += step){
+        tx = rx0 + (m / len) * (rx1 - rx0);
+        s += '<path class="lk-fade" d="M' + f(tx) + " " + f(ry)
+          + " V" + f(ry + tickDir * 8) + '" stroke="' + era
+          + '" stroke-width="1" style="--lo:.9;--ld:'
+          + Math.round(1020 + (m / len) * 260) + 'ms"/>';
+      }
+      if (Math.abs(len / step - Math.round(len / step)) > 0.01)
+        s += '<path class="lk-fade" d="M' + f(rx1) + " " + f(ry)
+          + " V" + f(ry + tickDir * 8) + '" stroke="' + era
+          + '" stroke-width="1" style="--lo:.9;--ld:1280ms"/>';
+      var labY = ry + (L.ruler === "top" ? 22 : 16);
+      s += '<text class="lk-fade" x="' + f(rx0) + '" y="' + f(labY)
+        + '" style="--ld:1180ms">0</text>';
+      s += '<text class="lk-fade" x="' + f(rx1) + '" y="' + f(labY)
+        + '" text-anchor="end" style="--ld:1240ms">' + LEN_REP[i] + ' 米</text>';
+
+      /* 2 · depth line: from the depth block leftward into the
+         water beside the body's lower right, ending in a dot
+         clear of the animal. On phones it is the short tick
+         extending the axis marker, clear of the text column. */
+      if (mobile){
+        var my = axisY + ST[i].depth / 200 * axisH;
+        s += line("M" + f(axisX + 5) + " " + f(my) + " H" + f(axisX + 11),
+          era, 1, .7, 950, 450);
+      } else {
+        var br = relTo(st.querySelector(".d-main"), copy);
+        var dy = br.y + 8, dx0 = rx1 + 16, dx1 = br.x - 10;
+        if (dx1 - dx0 >= 26){
+          s += line("M" + f(dx1) + " " + f(dy) + " H" + f(dx0), era, 1, .6, 950, 550);
+          s += '<circle class="lk-dot" cx="' + f(dx0) + '" cy="' + f(dy)
+            + '" r="2.4" fill="' + era + '" style="--ld:1480ms"/>';
+        }
+      }
+
+      /* 3 · weapon leader: facts -> the part's edge, curving
+         through open water only (control points in LINK), ending
+         at the ring's rim so the line never enters the body.
+         On phones the facts sit below the voice line, so the
+         leader is a short pointer from the ring into the nearest
+         open water instead of a long crossing route. */
+      var dot = P(L.part), ctrl = P(L.ctrl), wa;
+      if (mobile){
+        wa = P(L.mob);
+        ctrl = [(wa[0] + dot[0]) / 2, (wa[1] + dot[1]) / 2];
+      } else {
+        var fr = relTo(st.querySelector(".facts p"), copy);
+        wa = [fr.x + fr.w + 6, fr.y + 11];
+      }
+      var vx = dot[0] - ctrl[0], vy = dot[1] - ctrl[1];
+      var vl = Math.hypot(vx, vy) || 1;
+      var ex = dot[0] - vx / vl * 11, ey = dot[1] - vy / vl * 11;
+      s += line("M" + f(wa[0]) + " " + f(wa[1])
+        + " Q" + f(ctrl[0]) + " " + f(ctrl[1])
+        + " " + f(ex) + " " + f(ey), era, 1.2, .9, 1300, 850);
+      if (mobile)
+        s += '<circle class="lk-dot" cx="' + f(wa[0]) + '" cy="' + f(wa[1])
+          + '" r="2.4" fill="' + era + '" style="--ld:1300ms"/>';
+      s += '<g class="lk-dot" style="--ld:2050ms">'
+        + '<circle cx="' + f(dot[0]) + '" cy="' + f(dot[1])
+        + '" r="9" fill="none" stroke="' + era + '" stroke-opacity=".95"/>'
+        + '<circle cx="' + f(dot[0]) + '" cy="' + f(dot[1])
+        + '" r="2.2" fill="' + era + '"/></g>';
+
+      svg.innerHTML = s;
+    });
+  }
+
+  function layout(){
+    VW = innerWidth; VH = stage.clientHeight || innerHeight;
+    /* matches the CSS: portrait up to tablet width uses the
+       top/bottom narration bands, landscape uses side bands */
+    var mobile = VW <= 760 || (VW <= 1100 && VH > VW);
+    DEPTH_SPAN = mobile ? 5.7 : 6.3; /* depth span x3: same 0-200 m linear mapping, larger world */
+    spacing = mobile ? VW * 5.55 : clamp(VW * 4.26, 3150, 5700); /* station gaps x3: long open water between species */
+    stW = mobile ? Math.min(spacing * 0.97, VW * 1.15) : Math.min(spacing * 0.92, 1320);
+    var worldW = spacing * 7.6, worldH = VH * (0.12 + DEPTH_SPAN + 0.75);
+    world.style.width = worldW + "px";
+    world.style.height = worldH + "px";
+    chart.setAttribute("width", worldW);
+    chart.setAttribute("height", worldH);
+    chart.setAttribute("viewBox", "0 0 " + worldW + " " + worldH);
+    axisTrackW = axisTrack.clientWidth || VW * 0.64;
+
+    nodeX = []; nodeY = []; plateY = [];
+    stations.forEach(function(st, i){
+      var cx = spacing * (i + 0.62);
+      st.style.left = (cx - stW/2) + "px";
+      st.style.width = stW + "px";
+      var plate = st.querySelector(".plate");
+      var nx = mobile ? cx - stW * 0.26 : cx - stW * 0.10;
+      var ny = depthY(ST[i].depth);
+      /* plate centre on screen: 48% height landscape (clear of the
+         brand above and the bottom row below), 45% portrait
+         (centred between the top and bottom narration bands) */
+      var py = mobile ? ny + VH * 0.09 : ny + VH * 0.12;
+      nodeX.push(nx); nodeY.push(ny); plateY.push(py);
+      plate.style.top = py + "px";
+      var copyEl = st.querySelector(".copy");
+      /* copy column spans the screen height when this station is
+         centred; its zones sit in the bands around the frame,
+         never over the body (see the .copy geometry in CSS) */
+      copyEl.style.top = (ny - VH * ANCHOR) + "px";
+      var copyW = mobile ? VW : Math.min(VW, 1900);
+      copyWg = copyW;
+      copyEl.style.width = copyW + "px";
+      copyEl.style.left = (stW/2 - copyW/2) + "px";
+    });
+
+    /* ---- chart SVG: dashed route and nodes only, no terrain ---- */
+    var s = "";
+    /* leader lines node -> plate */
+    ST.forEach(function(_, i){
+      s += '<line x1="' + nodeX[i] + '" y1="' + nodeY[i] + '" x2="' + nodeX[i]
+         + '" y2="' + (plateY[i] - VH*0.2) + '" stroke="rgba(238,246,242,.22)"'
+         + ' stroke-width="1" stroke-dasharray="2 5"/>';
+    });
+
+    /* the dashed route itself */
+    var route = nodeX.map(function(nx, i){
+      return (i ? "L" : "M") + nx.toFixed(1) + " " + nodeY[i].toFixed(1);
+    }).join(" ");
+    s += '<path id="route" d="' + route + '" fill="none" stroke="rgba(238,246,242,.6)"'
+       + ' stroke-width="1.6" stroke-dasharray="7 9" stroke-linecap="round"/>';
+    s += '<path id="travelled" d="' + route + '" fill="none" stroke="#ffd98a"'
+       + ' stroke-width="2" stroke-linecap="round" opacity=".9"/>';
+    ST.forEach(function(_, i){
+      s += '<circle class="node" cx="' + nodeX[i] + '" cy="' + nodeY[i] + '" r="5"'
+         + ' fill="#0a2c3d" stroke="rgba(238,246,242,.85)" stroke-width="1.6"/>';
+    });
+    chart.innerHTML = s;
+    routeEl = chart.querySelector("#route");
+    travelledEl = chart.querySelector("#travelled");
+    nodeEls = Array.prototype.slice.call(chart.querySelectorAll(".node"));
+    segLen = []; totalLen = 0;
+    for (var i = 0; i < 6; i++){
+      var L = Math.hypot(nodeX[i+1]-nodeX[i], nodeY[i+1]-nodeY[i]);
+      segLen.push(L); totalLen += L;
+    }
+    travelledEl.style.strokeDasharray = totalLen;
+    buildLinks(mobile);
+    sizeSnow();
+    sizeGlitter();
+  }
+
+  /* ---------- horizontal input -> progress (station units) ----------
+     Nine screens, nine stops: F_MIN is screen 1 (sunlit surface,
+     poster title), EXPLORE_F is screen 2 (underwater threshold —
+     the dive ends there and exploration is announced), 0..6 are
+     screens 3-9, the seven creatures. Swipe/drag left, wheel,
+     right-half tap and arrow keys all walk the same stop list
+     rightward; the reverse walks it back. fTarget is set by
+     input; fCur follows with spring smoothing and release
+     momentum, so travel, darkening and the route all interpolate. */
+  var F_MIN = -0.84, EXPLORE_F = -0.42, F_MAX = 6;
+  var STOPS = [F_MIN, EXPLORE_F, 0, 1, 2, 3, 4, 5, 6];
+  function nearestStop(x){
+    var best = STOPS[0], bd = Math.abs(x - best);
+    for (var i = 1; i < STOPS.length; i++){
+      var d = Math.abs(x - STOPS[i]);
+      if (d < bd){ bd = d; best = STOPS[i]; }
+    }
+    return best;
+  }
+  /* the world camera only needs the last stretch of the opening:
+     at the explore screen the Anomalocaris plate waits just off
+     the right edge, so turning right slides it in across the
+     whole leg instead of popping in at the end */
+  function camFrom(p){
+    if (p >= 0) return p;
+    if (p <= EXPLORE_F) return lerp(-0.30, -0.14, (p - F_MIN) / (EXPLORE_F - F_MIN));
+    return lerp(-0.14, 0, (p - EXPLORE_F) / (0 - EXPLORE_F));
+  }
+  var fTarget = F_MIN, momentum = 0; /* momentum: stations per second */
+  var glide = null; /* tap-to-advance animation {from,to,start,dur}, or null */
+  var pendingGlide = null, pendingTimer = null; /* station waiting on preload */
+  var snapTo = null; /* release-inertia target station, or null */
+  function sampleAt(f, key){
+    var i = clamp(Math.floor(f), 0, 5), t = clamp(f - i, 0, 1);
+    return lerp(ST[i][key], ST[i+1][key], t);
+  }
+  function fmtYear(y){ /* millions of years */
+    if (y >= 99.5) return "约 " + (y/100).toFixed(2) + " 亿年前";
+    if (y >= 0.5)  return "约 " + Math.round(y*100).toLocaleString("en-US") + " 万年前";
+    return "今天";
+  }
+
+  var fCur = F_MIN, fVel = 0, water = { light: ST[0].light };
+  var camF = F_MIN; /* camera position derived from swipe progress */
+  var prevF = F_MIN, prevT = 0;
+  var lastEra = "", lastDepthTxt = "", lastTime = "";
+
+  function applyFrame(now){
+    now = now || performance.now();
+    camF = camFrom(fCur);
+    var f = clamp(camF, 0, 6);
+    var depth = sampleAt(f, "depth"), year = sampleAt(f, "year");
+    prevF = camF; prevT = now;
+    var camX = spacing * (camF + 0.62);
+    var camY = VH * ANCHOR - depthY(depth); /* camera dives/rises with the route */
+    var wtf = "translate3d(" + (VW/2 - camX).toFixed(2) + "px,"
+      + camY.toFixed(2) + "px,0)";
+    if (wtf !== applyFrame._wtf){
+      applyFrame._wtf = wtf;
+      world.style.transform = wtf;
+    }
+    water.light = sampleAt(f, "light");
+    /* one ocean: the current station's sampled edge colours form the
+       sea; travelling slowly cross-fades into the next station's sea
+       (base layer opaque, incoming layer fades over it) */
+    var seaBase = clamp(Math.floor(f), 0, 6), seaFrac = clamp(f - seaBase, 0, 1);
+    if (seaBase !== applyFrame._seaBase){
+      applyFrame._seaBase = seaBase;
+      seaLayers.forEach(function(layer, li){
+        /* two seas each side stay rasterised: the incoming sea is
+           painted at opacity 0 well before the fade reaches it,
+           and the sea behind is ready for a backward swipe */
+        layer.classList.toggle("sea-on", li >= seaBase - 2 && li <= seaBase + 2);
+      });
+    }
+    seaLayers.forEach(function(layer, li){
+      if (li < seaBase - 2 || li > seaBase + 2) return;
+      /* linear cross-fade either direction: base opaque, incoming
+         at the travelled fraction, pre-rasterised spare at 0 */
+      setO(layer, li <= seaBase ? 1 : li === seaBase + 1 ? seaFrac : 0);
+    });
+    /* light shafts dim as the water deepens, and through the
+       opening's darkest beat */
+    var rayO = 0.12 + water.light * 0.72;
+    if (fCur < EXPLORE_F){
+      var it = clamp((fCur - F_MIN) / (EXPLORE_F - F_MIN), 0, 1);
+      rayO *= 1 - 0.18 * ss(0.3, 0.62, it) * (1 - ss(0.62, 0.97, it));
+    }
+    setO(rays, rayO);
+
+    /* station emphasis; far stations leave the compositor entirely,
+       and every write is quantised so unchanged values never repaint */
+    for (var si = 0; si < stParts.length; si++){
+      var part = stParts[si], dist = Math.abs(camF - si);
+      var near = dist < 1.35;
+      if (near !== part.near){ part.near = near; part.el.classList.toggle("near", near); }
+      if (dist > 1.08){
+        if (part.shown){ part.shown = false; part.el.style.visibility = "hidden"; }
+        continue;
+      }
+      if (!part.shown){ part.shown = true; part.el.style.visibility = "visible"; }
+      /* text zones cross-fade on opacity only — no layout, no reflow */
+      setO(part.copy, clamp(1 - Math.max(0, dist - 0.34) / 0.34, 0, 1));
+      /* both animals at full strength through the middle of a
+         switch (dual-video cross-fade, never a black frame), then
+         the leaving plate melts to exactly 0 at the visibility
+         cutoff so nothing ever pops in or out */
+      setO(part.plate, dist <= 0.62 ? 1 : clamp((1.08 - dist) / 0.46, 0, 1));
+      var prox = clamp(1 - dist, 0, 1);
+      /* gentle drift against the camera, kept well inside the
+         creature's own inset from the frame edge so the frame can
+         never slide under the side-band type */
+      var px = (camF - si) * -15;
+      var sc = 0.996 + prox * 0.008; /* whole animal in frame */
+      var tf = "translate(-50%,-50%) translateX(" + px.toFixed(2) + "px) scale(" + sc.toFixed(4) + ")";
+      if (tf !== part.tf){ part.tf = tf; part.plate.style.transform = tf; }
+    }
+    nodeEls.forEach(function(n, i){
+      var on = Math.abs(f - i) < 0.5;
+      if (n._on === on) return;
+      n._on = on;
+      n.setAttribute("r", on ? 7.5 : 5);
+      n.setAttribute("fill", on ? "#ffd98a" : "#0a2c3d");
+      n.setAttribute("stroke", on ? "#ffd98a" : "rgba(238,246,242,.85)");
+    });
+    /* travelled portion of the route */
+    if (travelledEl){
+      var done = 0, i = clamp(Math.floor(f), 0, 5);
+      for (var k = 0; k < i; k++) done += segLen[k];
+      done += segLen[i] * clamp(f - i, 0, 1);
+      var dashOff = Math.round((totalLen - done) * 2) / 2;
+      if (dashOff !== applyFrame._dash){
+        applyFrame._dash = dashOff;
+        travelledEl.style.strokeDashoffset = dashOff;
+      }
+    }
+    /* the dashed route is a travelling instrument: parked at a
+       station it fades right down so it never crosses the
+       side-band type; underway it comes back */
+    setO(chart, 0.07 + 0.93 * clamp(Math.abs(f - Math.round(f)) / 0.26, 0, 1));
+    /* fixed register: depth diamond rides the left axis at the
+       interpolated water layer, time diamond rides the bottom axis;
+       both take the era colour interpolated between stations */
+    var dmTop = Math.round(depth / 2 * 100) / 100;
+    if (dmTop !== applyFrame._dmTop){
+      applyFrame._dmTop = dmTop;
+      depthMarker.style.top = dmTop + "%";
+    }
+    var tmX = Math.round(f / 6 * axisTrackW * 10) / 10;
+    if (tmX !== applyFrame._tmX){
+      applyFrame._tmX = tmX;
+      timeMarker.style.transform =
+        "translate(-50%,-50%) translateX(" + tmX + "px) rotate(45deg)";
+    }
+    var ci = clamp(Math.floor(f), 0, 5), ct = clamp(f - ci, 0, 1);
+    var eraCol = "rgb("
+      + Math.round(lerp(ERA_RGB[ci][0], ERA_RGB[ci+1][0], ct)) + ","
+      + Math.round(lerp(ERA_RGB[ci][1], ERA_RGB[ci+1][1], ct)) + ","
+      + Math.round(lerp(ERA_RGB[ci][2], ERA_RGB[ci+1][2], ct)) + ")";
+    if (eraCol !== applyFrame._eraCol){
+      applyFrame._eraCol = eraCol;
+      depthMarkerDot.style.background = eraCol;
+      timeMarker.style.background = eraCol;
+    }
+    var fillW = Math.round(f / 6 * 10000) / 10000;
+    if (fillW !== applyFrame._fill){
+      applyFrame._fill = fillW;
+      axisFill.style.transform = "scaleX(" + fillW + ")";
+    }
+    var cur = Math.round(f);
+    if (cur !== applyFrame._cur){
+      applyFrame._cur = cur;
+      dots.forEach(function(d, i){ d.classList.toggle("on", i === cur); });
+      axisDots.forEach(function(d, i){ d.classList.toggle("on", i === cur); });
+    }
+    if (ST[cur].era !== lastEra){ lastEra = ST[cur].era; rEra.textContent = lastEra; }
+    var rdTxt = String(Math.round(depth));
+    if (rdTxt !== lastDepthTxt){
+      lastDepthTxt = rdTxt;
+      rDepth.textContent = rdTxt;
+    }
+    /* next-button label: destination while gliding, invitation otherwise */
+    var nextTxt;
+    if (pendingGlide !== null) nextTxt = "前往 · " + NAMES[pendingGlide] + "…";
+    else if (glide) nextTxt = glide.to === F_MIN ? "回到海平线…"
+      : glide.to === EXPLORE_F ? "扎入海洋…"
+      : "前往 · " + NAMES[clamp(glide.to, 0, 6)] + "…";
+    else if (fTarget >= F_MAX - 0.001) nextTxt = "回到海平线";
+    else nextTxt = NAMES[clamp(Math.round(fTarget) + 1, 0, 6)] + " ›";
+    if (nextTxt !== applyFrame._nextTxt){
+      applyFrame._nextTxt = nextTxt;
+      nextLabel.textContent = nextTxt;
+    }
+  }
+
+
+  /* ---------- station loop videos ----------
+     Every station is the original 1280×720 full-frame loop video,
+     creature in its own ocean scene, no cut-out. Only the current
+     station plays; its neighbours preload so a swipe or tap-glide
+     never lands on a black frame, and anything farther is unloaded
+     entirely (poster stays). Reduced motion: posters only. */
+  var videos = stations.map(function(st){ return st.querySelector("video.creature"); });
+  videos.forEach(function(v, i){
+    v.muted = true; v.playsInline = true;
+    v.addEventListener("playing", function(){
+      v._primed = true;
+      v.classList.add("is-playing"); /* fade in over the poster still */
+    });
+    v.addEventListener("error", function(){ v.classList.remove("is-playing"); });
+  });
+  /* Switching without flicker, in order:
+     1. the destination and both neighbours are loaded as soon as a
+        glide/swipe starts (never at arrival), and a loaded neighbour
+        is decode-primed off-screen — played for its first frames,
+        then parked — so its decoder is warm before it is seen;
+     2. during a switch BOTH bracketing videos play, so the incoming
+        animal is already moving when it enters the frame and the
+        outgoing one never freezes mid-gesture;
+     3. the poster is the video's own first frame at high quality,
+        so even a cold start lands on the identical image;
+     4. only the current pair plays; neighbours stay loaded and
+        primed, far stations pause. Nothing is ever unloaded, so
+        swiping back and forth never re-fetches or re-decodes. */
+  var vidKey = "";
+  function ensureLoaded(i){
+    var v = videos[i], want = v.getAttribute("data-src");
+    if (v.getAttribute("src") !== want){
+      v.preload = "auto";
+      v.src = want;
+      v.load();
+    }
+  }
+  function tryPlay(i){
+    var v = videos[i];
+    if (reduced || document.hidden || !v._wantPlay) return;
+    if (v.readyState >= 2){
+      var pr = v.play();
+      if (pr && pr.catch) pr.catch(function(){});
+    } else if (!v._playWait){
+      v._playWait = true;
+      v.addEventListener("canplay", function(){
+        v._playWait = false;
+        tryPlay(i);
+      }, { once: true });
+    }
+  }
+  function primeVideo(i){
+    var v = videos[i];
+    if (reduced || v._primed || v._priming || v._wantPlay || document.hidden) return;
+    ensureLoaded(i);
+    if (v.readyState < 2){
+      if (!v._primeWait){
+        v._primeWait = true;
+        v.addEventListener("canplay", function(){
+          v._primeWait = false;
+          primeVideo(i);
+        }, { once: true });
+      }
+      return;
+    }
+    v._priming = true;
+    var done = function(){
+      if (!v._priming) return;
+      v._priming = false;
+      v._primed = true;
+      if (!v._wantPlay) v.pause(); /* parked near frame 0, decoder warm */
+    };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(done);
+    var pr = v.play();
+    if (pr && pr.catch) pr.catch(function(){ v._priming = false; });
+    setTimeout(done, 400); /* safety if no frame callback fires: park near the poster frame */
+  }
+  var primeTimer = null;
+  function schedulePrimes(list){
+    if (!list.length) return;
+    clearTimeout(primeTimer);
+    var k = 0;
+    (function next(){
+      if (k >= list.length) return;
+      primeVideo(list[k++]);
+      primeTimer = setTimeout(next, 320); /* one decoder warm-up at a time */
+    })();
+  }
+  function updateVideos(force){
+    var dest = (glide && glide.to >= 0) ? clamp(Math.round(glide.to), 0, 6)
+      : pendingGlide !== null ? pendingGlide
+      : (snapTo !== null && snapTo >= 0) ? clamp(Math.round(snapTo), 0, 6) : -1;
+    var f = clamp(fCur, 0, 6);
+    var lo = clamp(Math.floor(f), 0, 6), hi = clamp(Math.ceil(f), 0, 6);
+    var anchor = dest >= 0 ? dest : clamp(Math.round(fCur), 0, 6);
+    var load = {}, play = {}, i;
+    [anchor - 1, anchor, anchor + 1, lo, hi, dest].forEach(function(j){
+      if (j >= 0 && j <= 6) load[j] = true;
+    });
+    if (!reduced && !document.hidden){
+      if (fCur >= EXPLORE_F + 0.08 || dest >= 0){
+        play[lo] = true; play[hi] = true; /* dual-video cross-fade */
+        if (dest >= 0 && Math.abs(fCur - dest) < 1.25) play[dest] = true;
+      }
+    }
+    var key = Object.keys(load).join(",") + "|" + Object.keys(play).join(",") + "|" + dest;
+    if (!force && key === vidKey) return;
+    vidKey = key;
+    var toPrime = [];
+    videos.forEach(function(v, j){
+      v._wantPlay = !!play[j];
+      if (load[j]) ensureLoaded(j);
+      if (play[j]) tryPlay(j);
+      else if (!v._priming && !v.paused) v.pause();
+      if (load[j] && !play[j] && !v._primed) toPrime.push(j);
+    });
+    /* warm the neighbours while parked or gliding toward them, but
+       never stack decoder work on top of a fast drag; the actual
+       destination primes first */
+    toPrime.sort(function(a, b){ return (a === dest ? -1 : 0) - (b === dest ? -1 : 0); });
+    if (!dragging && pendingGlide === null) schedulePrimes(toPrime);
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) videos.forEach(function(v){ v.pause(); });
+    else { vidKey = ""; updateVideos(true); }
+  });
+
+  /* ---------- opening: dive, threshold, turn right ----------
+     Two legs, one progress each, both fully reversible:
+     t (F_MIN -> EXPLORE_F) is the dive — sunlit surface and poster
+     title sink under the rising sea, darkest beat, then the
+     underwater threshold (screen 2) surfaces: god-ray water,
+     depth gauge at 25 m, "exploration begins".
+     u (EXPLORE_F -> 0) turns right — the threshold water and type
+     slide left and melt into the Anomalocaris sea while the
+     creature slides in from the right edge. */
+  /* both opening photographs decode at load, not at the hand-off:
+     a first decode/raster of the threshold water landing inside
+     its own fade-in read as a one-frame flash */
+  ["assets/intro-sea.webp", "assets/explore-underwater.webp"]
+    .forEach(function(src){
+      var im = new Image(); im.src = src;
+      if (im.decode) im.decode().catch(function(){});
+    });
+  var horizon = document.getElementById("horizon"),
+      introPhoto = document.getElementById("introPhoto"),
+      seaRise = document.getElementById("seaRise"),
+      darkVeil = document.getElementById("darkVeil"),
+      exploreBg = document.getElementById("exploreBg"),
+      exploreScreen = document.getElementById("exploreScreen"),
+      introGauge = document.getElementById("introGauge"),
+      introBottom = document.getElementById("introBottom"),
+      scrollCue = document.getElementById("scrollCue"),
+      gaugeFill = document.getElementById("gaugeFill"),
+      gaugeDot = document.getElementById("gaugeDot"),
+      introDepth = document.getElementById("introDepth");
+  function ss(a, b, x){
+    var u = clamp((x - a) / (b - a), 0, 1);
+    return u * u * (3 - 2 * u);
+  }
+  var lastIntroF = null, lastIntroDepth = "";
+  function applyIntro(){
+    if (lastIntroF !== null && Math.abs(fCur - lastIntroF) < 0.0004) return;
+    lastIntroF = fCur;
+    var t = clamp((fCur - F_MIN) / (EXPLORE_F - F_MIN), 0, 1); /* dive */
+    var u = clamp((fCur - EXPLORE_F) / (0 - EXPLORE_F), 0, 1); /* turn right */
+    /* water surface: rises from below the frame to above its top,
+       submerging the poster; then melts into the station sea */
+    /* the rise spans nearly the whole dive: compressing it into
+       the first three quarters flipped the bright sky under in
+       one fast beat — the flash at the switch */
+    var surf = lerp(1.04, -0.17, smoother(clamp(t / 0.95, 0, 1)));
+    var surfPx = Math.round(surf * VH * 2) / 2;
+    if (surfPx !== applyIntro._surf){
+      applyIntro._surf = surfPx;
+      seaRise.style.transform = "translate3d(0," + surfPx + "px,0)";
+    }
+    setO(seaRise, 1 - ss(0.2, 0.75, u));
+    /* the sunlit surface photograph slides upward and darkens as
+       the camera sinks beneath it: sky and glitter leave first,
+       then the god rays dim into deep water */
+    var sink = smoother(clamp(t / 0.97, 0, 1));
+    var photoTf = "translate3d(0," + (-sink * VH * 0.13).toFixed(1)
+      + "px,0) scale(" + (1.02 + sink * 0.07).toFixed(3) + ")";
+    if (photoTf !== applyIntro._photoTf){
+      applyIntro._photoTf = photoTf;
+      introPhoto.style.transform = photoTf;
+    }
+    /* no brightness filter on the photograph: stepped filter
+       values banded visibly and repainted the whole stack. The
+       rising sea and the dark veil darken it continuously as
+       compositor overlays, so dive brightness never steps. */
+    setO(introPhoto, 1 - ss(0.15, 0.7, u));
+    /* horizon label rides up with the surface and dissolves */
+    var horTf = "translate3d(0," + (-sink * VH * 0.13).toFixed(1) + "px,0)";
+    if (horTf !== applyIntro._horTf){ applyIntro._horTf = horTf; horizon.style.transform = horTf; }
+    setO(horizon, 1 - ss(0.18, 0.52, t));
+    /* one continuous cross-fade, no darkest beat: the veil is now
+       only a shallow depth shading, and the threshold water starts
+       surfacing early and takes most of the dive to arrive, so
+       brightness eases from the sunlit surface down to the
+       underwater level and never dips below it and surges back.
+       A hair of opacity while the opening is live keeps the
+       threshold stack rasterised and playing from load. */
+    setO(darkVeil, ss(0.34, 0.66, t) * (1 - ss(0.66, 0.98, t)) * 0.08);
+    var exFade = ss(0.14, 0.97, t);
+    setO(exploreBg, Math.max(exFade * (1 - ss(0.12, 0.68, u)),
+      fCur < 0 ? 0.001 : 0));
+    var bgTf = "translate3d(" + (-u * VW * 0.07).toFixed(1) + "px,"
+      + ((1 - exFade) * VH * 0.035).toFixed(1) + "px,0) scale("
+      + (1.05 - 0.03 * exFade + 0.02 * u).toFixed(3) + ")";
+    if (bgTf !== applyIntro._bgTf){ applyIntro._bgTf = bgTf; exploreBg.style.transform = bgTf; }
+    /* threshold type rises in as the light returns, then slides
+       left out of the frame as the camera turns right */
+    var re = ss(0.5, 0.97, t);
+    setO(exploreScreen, Math.max(re * (1 - ss(0.5, 0.94, u)),
+      fCur < 0 ? 0.001 : 0));
+    var esTf = "translate3d(" + (-u * VW * 0.17).toFixed(1) + "px,"
+      + ((1 - re) * 20).toFixed(1) + "px,0)";
+    if (esTf !== applyIntro._esTf){ applyIntro._esTf = esTf; exploreScreen.style.transform = esTf; }
+    /* poster controls retire once the dive is underway */
+    setO(introBottom, 1 - ss(0.32, 0.62, t));
+    setO(scrollCue, 1 - ss(0.02, 0.12, t));
+    introBottom.style.pointerEvents = t > 0.3 ? "none" : "auto";
+    /* depth gauge counts down to the Anomalocaris layer, 25 m,
+       holds on the threshold, then slides away with it */
+    var dep = 25 * smoother(clamp((t - 0.06) / 0.9, 0, 1));
+    var depTxt = String(Math.round(dep));
+    if (depTxt !== lastIntroDepth){
+      lastIntroDepth = depTxt;
+      introDepth.innerHTML = depTxt + "<small>米</small>";
+    }
+    var gaugePct = Math.round(dep / 25 * 10000) / 100;
+    if (gaugePct !== applyIntro._gaugePct){
+      applyIntro._gaugePct = gaugePct;
+      gaugeFill.style.height = gaugePct + "%";
+      gaugeDot.style.top = gaugePct + "%";
+    }
+    setO(introGauge, ss(0.06, 0.3, t) * (1 - ss(0.42, 0.88, u)));
+    var gTf = "translate3d(" + (-u * VW * 0.1).toFixed(1) + "px,-50%,0)";
+    if (gTf !== applyIntro._gTf){ applyIntro._gTf = gTf; introGauge.style.transform = gTf; }
+    /* hand off to the first station: the whole opening starts
+       melting early, while its own layers are still fading, so
+       the station sea and creature blend in underneath instead
+       of the opening's dark background being uncovered first —
+       no brightness valley, then surge, at the hand-off */
+    setO(intro, 1 - ss(0.3, 0.98, u));
+    intro.style.pointerEvents = u > 0.3 ? "none" : "auto";
+    intro.style.visibility = fCur >= 0 ? "hidden" : "visible";
+    /* both stacks keep playing until the opening is gone entirely;
+       nothing starts or parks anywhere inside the 1->2 switch */
+    intro.classList.toggle("is-live", fCur < 0);
+  }
+
+  /* explore entry: dive to the underwater threshold (screen 2) */
+  var dragMoved = 0;
+  document.getElementById("explore").addEventListener("click", function(){
+    if (dragMoved > 8) return; /* it was a swipe, not a tap */
+    glideTo(EXPLORE_F);
+  });
+
+  /* wheel / trackpad: horizontal or vertical delta both advance
+     rightward; when the wheel rests, settle onto the nearest station.
+     Screen 2 alone is magnetic: a deliberate scroll toward it that
+     stops anywhere past the first stretch of either neighbouring
+     leg settles onto the threshold itself, never back where it
+     came from and never halfway — every other leg keeps the plain
+     nearest-stop rule. */
+  var wheelSnapTimer = null, wheelBaseF = null;
+  addEventListener("wheel", function(e){
+    e.preventDefault();
+    var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (e.deltaMode === 1) d *= 33;
+    else if (e.deltaMode === 2) d *= VH;
+    momentum = 0; snapTo = null;
+    if (pendingGlide !== null){ pendingGlide = null; clearTimeout(pendingTimer); }
+    if (glide){ glide = null; fTarget = fCur; } /* wheel takes over mid-glide */
+    if (wheelBaseF === null) wheelBaseF = fTarget; /* where this burst began */
+    fTarget = clamp(fTarget + d * (fTarget < 0 ? 0.0016 : 0.00085), F_MIN, F_MAX);
+    clearTimeout(wheelSnapTimer);
+    wheelSnapTimer = setTimeout(function(){
+      var base = wheelBaseF; wheelBaseF = null;
+      if (dragging || glide) return;
+      snapTo = nearestStop(fTarget);
+      /* into screen 2: past ~14% of the leg, the threshold wins */
+      if (snapTo === F_MIN && base !== null && fTarget > base + 0.0005
+          && fTarget > F_MIN + 0.14 * (EXPLORE_F - F_MIN))
+        snapTo = EXPLORE_F;
+      else if (snapTo === 0 && base !== null && fTarget < base - 0.0005
+          && fTarget < -0.14 * (0 - EXPLORE_F))
+        snapTo = EXPLORE_F;
+      fTarget = snapTo;
+    }, 130);
+  }, { passive: false });
+
+  /* pointer drag / touch swipe with release momentum; a short,
+     near-stationary press is a tap and advances to the next creature */
+  var dragging = false, dragActive = false, activePointer = null;
+  var lastPX = 0, lastPY = 0, lastPT = 0, vel = 0;
+  var downX = 0, downY = 0, downT = 0, dragStartF = 0, startX = 0, startY = 0;
+  stage.addEventListener("pointerdown", function(e){
+    if (activePointer !== null) return; /* one finger owns the gesture */
+    activePointer = e.pointerId;
+    dragging = true; dragActive = false; dragMoved = 0; vel = 0; momentum = 0;
+    lastPX = e.clientX; lastPY = e.clientY; lastPT = performance.now();
+    downX = e.clientX; downY = e.clientY; downT = lastPT;
+    stage.classList.add("dragging");
+  });
+  stage.addEventListener("pointermove", function(e){
+    if (!dragging || e.pointerId !== activePointer) return;
+    var now = performance.now();
+    dragMoved = Math.hypot(e.clientX - downX, e.clientY - downY);
+    if (!dragActive){
+      if (dragMoved < 9) return; /* still could be a tap: nothing moves yet */
+      /* gesture confirmed: it takes over from any glide/snap at the
+         camera's exact current position, so there is no jump */
+      dragActive = true;
+      glide = null; snapTo = null;
+      if (pendingGlide !== null){ pendingGlide = null; clearTimeout(pendingTimer); }
+      dragStartF = fCur; fTarget = fCur;
+      startX = e.clientX; startY = e.clientY;
+      vel = fVel;
+      if (stage.setPointerCapture){
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+    }
+    var dx = e.clientX - lastPX, dy = e.clientY - lastPY;
+    var dt = Math.max(1, now - lastPT);
+    /* 1:1 follow between stations: the world moves exactly as many
+       pixels as the finger (one station = `spacing` px of travel).
+       The two opening legs are short, so a screen-width swipe
+       crosses one; on the dive leg swiping up also dives.
+       fCur is set directly — no spring lag. */
+    var hDiv = dragStartF < 0 ? VW * 1.25 : spacing;
+    var diveLeg = dragStartF < EXPLORE_F + 0.01;
+    var total = -(e.clientX - startX) / hDiv;
+    if (diveLeg) total += -(e.clientY - startY) / (VH * 1.12);
+    var instVel = (-dx / hDiv
+      + (diveLeg ? -dy / (VH * 1.12) : 0)) / dt * 1000;
+    vel = vel * 0.72 + instVel * 0.28; /* stations/sec, smoothed */
+    fTarget = clamp(dragStartF + total, F_MIN, F_MAX);
+    fCur = fTarget;
+    fVel = vel;
+    lastPX = e.clientX; lastPY = e.clientY; lastPT = now;
+  });
+  function endDrag(cancelled){
+    if (!dragging) return;
+    dragging = false;
+    activePointer = null;
+    stage.classList.remove("dragging");
+    if (dragActive){
+      if (cancelled) vel = 0;
+      /* release: carry the finger's velocity into inertia, project
+         where it would land, and snap to that station (a clear drag
+         or flick past ~28% of the way commits to the next station;
+         a small drag settles back). The spring in frame() starts
+         from the release velocity, so motion never breaks. */
+      if (performance.now() - lastPT > 90) vel *= 0.25; /* finger rested */
+      vel = clamp(vel, -2.4, 2.4);
+      fVel = reduced ? 0 : vel;
+      var base = nearestStop(dragStartF), bi = STOPS.indexOf(base);
+      var projected = fCur + vel * 0.45;
+      var snap = nearestStop(projected);
+      /* a clear drag or flick past ~28% of the leg commits to the
+         neighbouring screen even if projection falls short */
+      if (snap === base && bi < STOPS.length - 1
+          && projected - base > 0.28 * (STOPS[bi + 1] - base)) snap = STOPS[bi + 1];
+      if (snap === base && bi > 0
+          && base - projected > 0.28 * (base - STOPS[bi - 1])) snap = STOPS[bi - 1];
+      /* screen 2 alone is magnetic (see the wheel rule): a swipe
+         toward the threshold past ~14% of its leg settles onto
+         screen 2 instead of falling back, so a released swipe
+         never parks halfway into the dive or the turn back */
+      if (snap === F_MIN && base === F_MIN
+          && projected > F_MIN + 0.14 * (EXPLORE_F - F_MIN)) snap = EXPLORE_F;
+      else if (snap === 0 && base === 0
+          && projected < -0.14 * (0 - EXPLORE_F)) snap = EXPLORE_F;
+      var si = clamp(STOPS.indexOf(snap), Math.max(0, bi - 2),
+        Math.min(STOPS.length - 1, bi + 2));
+      snap = STOPS[si];
+      snapTo = reduced ? null : snap;
+      fTarget = snap;
+      if (reduced) fCur = snap;
+      updateVideos(true);
+    }
+    dragActive = false;
+    setTimeout(function(){ dragMoved = 0; }, 60);
+  }
+  stage.addEventListener("pointerup", function(e){
+    if (e.pointerId !== activePointer) return;
+    /* tap = brief press, barely moved, not on a button (sound / next /
+       explore handle their own clicks, so they never double-advance);
+       a drag can never also register as a tap */
+    var wasTap = dragging && !dragActive && performance.now() - downT < 550
+      && Math.hypot(e.clientX - downX, e.clientY - downY) < 11
+      && !(e.target.closest && e.target.closest("button"));
+    endDrag(false);
+    if (wasTap){
+      if (e.clientX >= innerWidth / 2) advance(); else glideBack();
+    }
+  });
+  stage.addEventListener("pointercancel", function(e){
+    if (e.pointerId === activePointer) endDrag(true);
+  });
+
+  /* ---------- poking the water, softly ----------
+     The pointer rests on the surface in a broad, shallow dent;
+     movement drags a wake of soft water masses, not a drawn
+     line: each sampled point becomes a volumetric blob built
+     from three pre-rendered radial-gradient sprites — a dark
+     trough settling below, a cyan body whose colour thins from
+     deep centre to pale rim, and a small refraction glow offset
+     toward the light. Blobs are born sized by speed (a slow
+     drift leaves small, faint masses; a fast sweep throws big
+     ones), stretched along the direction of travel, then they
+     diffuse: radius more than doubles while alpha falls away,
+     the glow settling first and the dark trough lingering last,
+     neighbouring blobs melting into one another through their
+     feathered edges. A press deepens the dent and lets one soft
+     ring drift out; releasing a tap sends two wide gradient
+     rings (dark trough inside a lit crest, no stroked outline)
+     expanding slowly. Rings lie flatter on the sunlit surface
+     and rounder underwater. All of it is drawn into the shared
+     snow canvas (drawWake, called from drawParticles); listeners
+     are passive and the canvas takes no pointer events, so taps,
+     swipes and buttons are untouched. Sprites are rendered once
+     and blitted scaled, trail and ripples are capped and
+     short-lived, and while any of them is alive the particle
+     canvas draws every frame instead of every second/fourth, so
+     the water stays smooth without raising the parked cost. */
+  var wakeTrail = [], wakeRipples = [], wakePtrs = {};
+  var wakeHover = { x: 0, y: 0, on: false, down: false, press: 0 };
+  var WAKE_TRAIL_LIFE = 1750, WAKE_TRAIL_CAP = 46;
+  var WAKE_SCALE = 0.6; /* trail water masses at 60% size */
+  var WAKE_ALPHA = 0.55; /* drag trace only: fainter, more transparent;
+                            press/tap rings and the resting dent keep
+                            their strength */
+  function wakeFlat(){
+    var t = clamp((fCur - F_MIN) / (EXPLORE_F - F_MIN), 0, 1);
+    return lerp(0.44, 0.72, t); /* surface perspective -> underwater */
+  }
+  function spawnRipple(x, y, strength, maxR, life, rings){
+    if (reduced) return;
+    wakeRipples.push({ x: x, y: y, t0: performance.now(), s: strength,
+      maxR: maxR, life: life, rings: rings, flat: wakeFlat(),
+      seed: Math.random() * 6.283 });
+    if (wakeRipples.length > 12)
+      wakeRipples.splice(0, wakeRipples.length - 12);
+  }
+  function wakeLive(now){
+    if (reduced) return false;
+    if (Math.abs(wakeHover.press - (wakeHover.down ? 1 : 0)) > 0.02)
+      return true;
+    var i;
+    for (i = wakeTrail.length - 1; i >= 0; i--)
+      if (now - wakeTrail[i].t < WAKE_TRAIL_LIFE) return true;
+    for (i = wakeRipples.length - 1; i >= 0; i--)
+      if (now - wakeRipples[i].t0 < wakeRipples[i].life) return true;
+    return false;
+  }
+  function sampleWake(x, y, now, id){
+    wakeHover.x = x; wakeHover.y = y; wakeHover.on = true;
+    var p = wakePtrs[id];
+    if (!p || now - p.rt > 160 || Math.hypot(x - p.rx, y - p.ry) > 260){
+      /* a fresh stroke: break the trace so no line jumps the gap */
+      wakePtrs[id] = { ax: x, ay: y, rx: x, ry: y, rt: now, micro: 0,
+        dx: x, dy: y, dt: now };
+      wakeTrail.push({ x: x, y: y, t: now, sp: 0, brk: true });
+      if (wakeTrail.length > WAKE_TRAIL_CAP)
+        wakeTrail.splice(0, wakeTrail.length - WAKE_TRAIL_CAP);
+      return;
+    }
+    var dt = Math.max(1, now - p.rt);
+    var speed = Math.hypot(x - p.rx, y - p.ry) / dt * 1000;
+    p.rx = x; p.ry = y; p.rt = now;
+    var step = Math.hypot(x - p.ax, y - p.ay);
+    if (step < 13 * WAKE_SCALE) return; /* sample a mass every ~8 px */
+    /* interpolate along the segment so even a fast flick lays a
+       continuous chain of overlapping masses, never beads with
+       gaps; each mass remembers its speed (its birth size), its
+       travel direction (its stretch) and a seed (its wobble) */
+    var sp = clamp(speed / 950, 0, 1);
+    var ang = Math.atan2(y - p.ay, x - p.ax);
+    var n = Math.min(16, Math.ceil(step / (13 * WAKE_SCALE))), k;
+    for (k = 1; k <= n; k++){
+      var f = k / n;
+      wakeTrail.push({ x: p.ax + (x - p.ax) * f,
+        y: p.ay + (y - p.ay) * f, t: now - (1 - f) * dt,
+        sp: sp, ang: ang, seed: Math.random() * 6.283 });
+    }
+    if (wakeTrail.length > WAKE_TRAIL_CAP)
+      wakeTrail.splice(0, wakeTrail.length - WAKE_TRAIL_CAP);
+    p.micro += step; p.ax = x; p.ay = y;
+    if (p.micro > 120 && speed > 240){ /* stirring sheds a soft ring now and then */
+      p.micro = 0;
+      spawnRipple(x, y, (0.08 + clamp(speed / 3200, 0, 0.1)) * WAKE_ALPHA,
+        (48 + clamp(speed / 22, 0, 34)) * WAKE_SCALE, 1550, 1);
+    }
+  }
+  stage.addEventListener("pointermove", function(e){
+    if (reduced) return;
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+    if (evs && evs.length > 1){
+      for (var i = Math.max(0, evs.length - 8); i < evs.length; i++)
+        sampleWake(evs[i].clientX, evs[i].clientY,
+          Math.min(evs[i].timeStamp || performance.now(), performance.now()),
+          e.pointerId);
+    } else {
+      sampleWake(e.clientX, e.clientY, performance.now(), e.pointerId);
+    }
+  }, { passive: true });
+  stage.addEventListener("pointerdown", function(e){
+    if (reduced || (e.button && e.button !== 0)) return;
+    var now = performance.now();
+    wakeHover.x = e.clientX; wakeHover.y = e.clientY;
+    wakeHover.on = true; wakeHover.down = true;
+    wakePtrs[e.pointerId] = { ax: e.clientX, ay: e.clientY,
+      rx: e.clientX, ry: e.clientY, rt: now, micro: 0,
+      dx: e.clientX, dy: e.clientY, dt: now };
+    wakeTrail.push({ x: e.clientX, y: e.clientY, t: now, sp: 0, brk: true });
+    /* the press dents the surface and springs a small ring;
+       the main rings leave on release, like a fingertip lifting */
+    spawnRipple(e.clientX, e.clientY, 0.3, 78, 1300, 1);
+  }, { passive: true });
+  stage.addEventListener("pointerup", function(e){
+    if (reduced) return;
+    var p = wakePtrs[e.pointerId], now = performance.now();
+    wakeHover.down = false;
+    if (e.pointerType === "touch"){
+      wakeHover.on = false;
+      delete wakePtrs[e.pointerId];
+    } else {
+      wakeHover.x = e.clientX; wakeHover.y = e.clientY; wakeHover.on = true;
+    }
+    if (p && now - p.dt < 550
+        && Math.hypot(e.clientX - p.dx, e.clientY - p.dy) < 11)
+      spawnRipple(e.clientX, e.clientY, 0.8,
+        clamp(VW * 0.17, 132, 212), 2700, 2); /* the poke itself */
+  }, { passive: true });
+  stage.addEventListener("pointercancel", function(e){
+    wakeHover.down = false; wakeHover.on = false;
+    delete wakePtrs[e.pointerId];
+  }, { passive: true });
+  stage.addEventListener("pointerleave", function(){
+    wakeHover.on = false;
+  }, { passive: true });
+  addEventListener("blur", function(){
+    wakeHover.on = false; wakeHover.down = false;
+  });
+  /* the wake's volume, pre-rendered once: four radial-gradient
+     sprites blitted scaled/rotated per blob, so a frame of wake
+     costs a few dozen drawImage calls and no gradient building.
+     Colour and alpha both fall off over the full radius — there
+     is no edge anywhere in any sprite. */
+  var wakeSprites = null;
+  function wakeSprite(stops){
+    var c = document.createElement("canvas");
+    c.width = c.height = 192;
+    var g = c.getContext("2d");
+    var rg = g.createRadialGradient(96, 96, 0, 96, 96, 96);
+    for (var i = 0; i < stops.length; i++)
+      rg.addColorStop(stops[i][0], stops[i][1]);
+    g.fillStyle = rg; g.fillRect(0, 0, 192, 192);
+    return c;
+  }
+  function ensureWakeSprites(){
+    if (wakeSprites) return wakeSprites;
+    wakeSprites = {
+      /* the dark trough: deep water settling under the mass */
+      shade: wakeSprite([[0, "rgba(1,22,38,.62)"],
+        [0.45, "rgba(2,30,48,.34)"], [0.75, "rgba(3,40,60,.12)"],
+        [1, "rgba(3,40,60,0)"]]),
+      /* the body: colour thins deep centre -> cyan -> pale rim */
+      body: wakeSprite([[0, "rgba(10,70,102,.50)"],
+        [0.32, "rgba(22,105,140,.36)"], [0.58, "rgba(64,160,196,.20)"],
+        [0.82, "rgba(140,214,240,.07)"], [1, "rgba(160,225,248,0)"]]),
+      /* refraction: a small bright core melting outward */
+      glow: wakeSprite([[0, "rgba(240,253,255,.85)"],
+        [0.28, "rgba(205,242,255,.42)"], [0.58, "rgba(160,225,250,.14)"],
+        [1, "rgba(160,225,250,0)"]]),
+      /* one ripple ring as a gradient band: transparent centre,
+         dark trough, lit crest, then feathered away — scaling
+         the sprite widens the band as the ring calms */
+      ring: wakeSprite([[0, "rgba(2,28,46,0)"], [0.52, "rgba(2,28,46,0)"],
+        [0.66, "rgba(2,28,46,.30)"], [0.76, "rgba(110,200,238,.36)"],
+        [0.84, "rgba(225,248,255,.34)"], [0.93, "rgba(180,230,250,.10)"],
+        [1, "rgba(180,230,250,0)"]])
+    };
+    return wakeSprites;
+  }
+  function drawWake(ctx, now, dtS){
+    if (reduced) return;
+    var lum = 0.55 + water.light * 0.4, i, j;
+    var spr = ensureWakeSprites();
+    var target = wakeHover.down ? 1 : 0;
+    /* the dent deepens and releases slowly, like water giving way */
+    wakeHover.press += (target - wakeHover.press) *
+      (dtS > 0 ? 1 - Math.exp(-dtS * 5.5) : 0.15);
+    if (Math.abs(target - wakeHover.press) < 0.01)
+      wakeHover.press = target;
+    while (wakeTrail.length && now - wakeTrail[0].t > WAKE_TRAIL_LIFE)
+      wakeTrail.shift();
+    for (i = wakeRipples.length - 1; i >= 0; i--)
+      if (now - wakeRipples[i].t0 > wakeRipples[i].life)
+        wakeRipples.splice(i, 1);
+
+    ctx.save();
+
+    /* the wake: each sampled point is a water mass with volume.
+       Birth radius follows speed (slow ~10 px, fast ~32 px);
+       with age the mass diffuses outward to more than double
+       while its alpha falls away, its travel-stretch relaxes
+       round, and it drifts on with its momentum, rises a touch
+       and wobbles. Three passes keep the light honest: every
+       dark trough first, then every cyan body, then every
+       refraction glow (additive, offset toward the light) — so
+       no mass ever covers another's highlight, and overlapping
+       feathered gradients fuse into one continuous stirred
+       volume with a size-and-alpha gradient along its length:
+       big and bright at the head, wide and faint at the tail. */
+    var blobs = [];
+    for (i = 0; i < wakeTrail.length; i++){
+      var p = wakeTrail[i];
+      if (p.brk) continue;
+      var ageMs = now - p.t;
+      if (ageMs < 0 || ageMs >= WAKE_TRAIL_LIFE) continue;
+      var age = ageMs / WAKE_TRAIL_LIFE;
+      var r0 = (17 + p.sp * 37) * WAKE_SCALE; /* 大小随速度：快大慢小 */
+      var r = r0 * (1 + 1.2 * Math.sqrt(age)); /* 随时间扩散 */
+      var arrive = Math.min(1, ageMs / 90); /* no pop at birth */
+      var drift = age * (6 + p.sp * 16) * WAKE_SCALE;
+      var wob = Math.sin(now / 620 + p.seed) * 3 * age * WAKE_SCALE;
+      blobs.push({
+        x: p.x + Math.cos(p.ang) * drift - Math.sin(p.ang) * wob,
+        y: p.y + Math.sin(p.ang) * drift + Math.cos(p.ang) * wob
+          - age * 7 * WAKE_SCALE, /* stirred water rises a little */
+        r: r, sp: p.sp, ang: p.ang, age: age, arrive: arrive,
+        elong: 1 + 0.55 * p.sp * (1 - age),
+        squash: 0.72 + 0.28 * age
+      });
+    }
+    /* pass 1 — dark troughs, settling below each mass */
+    for (i = 0; i < blobs.length; i++){
+      var b1 = blobs[i];
+      ctx.globalAlpha = 0.11 * WAKE_ALPHA * lum * b1.arrive *
+        (0.45 + 0.55 * b1.sp) * Math.pow(1 - b1.age, 1.2);
+      var sw = b1.r * 1.18, sh = b1.r * 0.74;
+      ctx.drawImage(spr.shade, b1.x - sw, b1.y + b1.r * 0.3 - sh,
+        sw * 2, sh * 2);
+    }
+    /* pass 2 — cyan bodies, stretched along travel, relaxing round */
+    for (i = 0; i < blobs.length; i++){
+      var b2 = blobs[i];
+      ctx.globalAlpha = 0.17 * WAKE_ALPHA * lum * b2.arrive *
+        (0.5 + 0.5 * b2.sp) * Math.pow(1 - b2.age, 1.55);
+      ctx.save();
+      ctx.translate(b2.x, b2.y);
+      ctx.rotate(b2.ang);
+      ctx.drawImage(spr.body, -b2.r * b2.elong, -b2.r * b2.squash,
+        b2.r * b2.elong * 2, b2.r * b2.squash * 2);
+      ctx.restore();
+    }
+    /* pass 3 — refraction glow toward the light, settling first */
+    ctx.globalCompositeOperation = "lighter";
+    for (i = 0; i < blobs.length; i++){
+      var b3 = blobs[i];
+      ctx.globalAlpha = 0.12 * WAKE_ALPHA * lum * b3.arrive *
+        (0.4 + 0.6 * b3.sp) * Math.pow(1 - b3.age, 2.1);
+      var gw = b3.r * 0.66, gh = b3.r * 0.38;
+      ctx.drawImage(spr.glow, b3.x - b3.r * 0.2 - gw,
+        b3.y - b3.r * 0.36 - gh, gw * 2, gh * 2);
+    }
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+
+    /* expanding rings: one gradient band per ring — dark trough
+       inside a lit crest, feathered on both sides, widening as
+       it expands and fading long before it finishes, so nothing
+       ever reads as a drawn circle */
+    for (i = 0; i < wakeRipples.length; i++){
+      var r = wakeRipples[i], ageMs = Math.max(0, now - r.t0);
+      for (j = 0; j < r.rings; j++){
+        var lt = (ageMs - j * 340) / (r.life - j * 340);
+        if (lt <= 0 || lt >= 1) continue;
+        var ease = 1 - Math.pow(1 - lt, 1.55); /* slow diffusion */
+        var rad = (12 + (r.maxR - 12) * ease) * (1 - j * 0.14);
+        var alpha = Math.pow(1 - lt, 1.7) * r.s * lum *
+          Math.min(1, lt * 6); /* and a gentle arrival, no pop */
+        if (alpha < 0.004) continue;
+        /* the sprite's crest sits at ~0.8 of its radius */
+        var rw = rad / 0.8, rh = rw * r.flat;
+        ctx.globalAlpha = Math.min(0.6, alpha * 0.75);
+        ctx.drawImage(spr.ring, r.x - rw, r.y - rh, rw * 2, rh * 2);
+      }
+      /* a broad, faint brightening where the dent rebounds */
+      var ct = ageMs / 900;
+      if (r.rings > 1 && ct < 1){
+        ctx.globalAlpha = 0.16 * (1 - ct) * lum;
+        ctx.drawImage(spr.glow, r.x - 56, r.y - 56 * r.flat,
+          112, 112 * r.flat);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    /* the resting dent: the same three-layer volume as the wake
+       masses, breathing slowly — dark trough below, cyan body,
+       refraction glow toward the light; a press deepens the
+       trough and brightens the glow as the surface gives way */
+    if (wakeHover.on){
+      var pr = wakeHover.press, flat = wakeFlat();
+      var rx = (46 - pr * 8 + Math.sin(now / 1400) * 1.8) * WAKE_SCALE,
+        ry = rx * flat;
+      ctx.globalAlpha = (0.1 + pr * 0.16) * lum;
+      ctx.drawImage(spr.shade, wakeHover.x - rx * 1.2,
+        wakeHover.y + ry * 0.34 - ry * 0.85, rx * 2.4, ry * 1.7);
+      ctx.globalAlpha = (0.12 + pr * 0.1) * lum;
+      ctx.drawImage(spr.body, wakeHover.x - rx * 1.25,
+        wakeHover.y - ry * 1.25, rx * 2.5, ry * 2.5);
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = (0.13 + pr * 0.17) * lum;
+      ctx.drawImage(spr.glow, wakeHover.x - rx * 0.28 - rx * 0.72,
+        wakeHover.y - ry * 0.55 - ry * 0.62, rx * 1.44, ry * 1.24);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  /* ---------- tap-to-advance ----------
+     One tap glides to the next creature with a smootherstep ease:
+     slow departure, steady cruise, gentle arrival, the depth
+     instrument running throughout. At the orca epilogue a tap rewinds
+     the whole route back to the horizon. Tapping again mid-glide
+     retargets to the creature after the current destination;
+     dragging or wheeling cancels the glide and hands control back. */
+  /* preload-ready gate: a tap toward a station whose video has no
+     frame yet waits for canplay (capped, so a slow network still
+     switches onto the poster still) instead of arriving on a cold
+     decoder. Neighbours are primed while parked, so in practice
+     only a cold first jump ever waits, and the current screen —
+     text included — simply holds until the switch starts. */
+  function glideTo(to){
+    if (pendingGlide !== null){ pendingGlide = null; clearTimeout(pendingTimer); }
+    if (!reduced && to >= 0 && to <= 6 && !document.hidden
+        && videos[to].readyState < 2){
+      ensureLoaded(to);
+      if (to > 0) ensureLoaded(to - 1);
+      if (to < 6) ensureLoaded(to + 1);
+      pendingGlide = to;
+      var go = function(){
+        if (pendingGlide !== to) return;
+        pendingGlide = null; clearTimeout(pendingTimer);
+        startGlide(to);
+      };
+      videos[to].addEventListener("canplay", go, { once: true });
+      pendingTimer = setTimeout(go, 650);
+      updateVideos(true); /* destination starts warming now */
+      return;
+    }
+    startGlide(to);
+  }
+  function startGlide(to){
+    momentum = 0; snapTo = null;
+    if (reduced){ glide = null; fTarget = to; return; }
+    var dist = Math.abs(to - fCur);
+    /* deeper drop, longer dive: the 85 m plunge to Helicoprion
+       gets ~0.5 s extra so the vertical travel reads */
+    var drop = Math.abs(sampleAt(clamp(to,0,6), "depth")
+      - sampleAt(clamp(fCur,0,6), "depth"));
+    var dur;
+    if (to === F_MIN && dist > 3) dur = 4600; /* full rewind home */
+    else if (to === EXPLORE_F && fCur < EXPLORE_F) dur = 2350; /* the dive */
+    else if (to === F_MIN && fCur <= EXPLORE_F + 0.01) dur = 2150; /* resurface */
+    else if (to === 0 && fCur < 0) dur = 2150; /* turn right to Anomalocaris */
+    else if (to === EXPLORE_F && fCur >= 0) dur = 1950; /* back to threshold */
+    /* one station leg ≈ 2.2–2.4 s (deeper drop, a little longer);
+       the data assembly then runs on arrival, so a full switch
+       breathes instead of snapping */
+    else dur = clamp(1650 + dist * 550 + drop * 2.2, 2050, 3600);
+    var now = performance.now();
+    if (glide && dist > 0.15
+        && (to - fCur) * (glide.to - glide.from) > 0){
+      /* retargeting mid-glide in the same direction (rapid taps):
+         enter the new ease part-way through its acceleration, at
+         the camera's current position, so speed never dips and
+         restarts — one continuous journey to the final station,
+         nothing queued */
+      var gt = clamp((now - glide.start) / glide.dur, 0.15, 0.52);
+      var span = (to - fCur) / (1 - glideEase(gt));
+      dur = dur / (1 - gt); /* remaining time stays the full leg time */
+      glide = { from: to - span, to: to, start: now - gt * dur, dur: dur };
+    } else {
+      glide = { from: fCur, to: to, start: now, dur: dur };
+    }
+    updateVideos(true); /* destination loads + decode-primes now, not on arrival */
+  }
+  function advance(){
+    var anchor = glide ? (glide.to > glide.from ? glide.to : fCur)
+      : pendingGlide !== null ? pendingGlide : fTarget;
+    var to = null;
+    for (var i = 0; i < STOPS.length; i++)
+      if (STOPS[i] > anchor + 0.001){ to = STOPS[i]; break; }
+    if (to === null) to = F_MIN; /* orca -> back to the horizon */
+    glideTo(to);
+  }
+  function glideBack(){
+    var anchor = glide ? (glide.to < glide.from ? glide.to : fCur)
+      : pendingGlide !== null ? pendingGlide : fTarget;
+    var to = null;
+    for (var i = STOPS.length - 1; i >= 0; i--)
+      if (STOPS[i] < anchor - 0.001){ to = STOPS[i]; break; }
+    if (to === null) return; /* already on the surface screen */
+    glideTo(to);
+  }
+  nextBtn.addEventListener("click", function(){
+    if (dragMoved > 8) return;
+    advance();
+  });
+
+  /* ---------- assembly trigger ----------
+     A station's parts assemble only when that station is the
+     destination and the camera is nearly home (or the finger is
+     resting on it), so passing through a station on a long glide
+     or clicking rapidly through several never starts — and never
+     queues — an assembly. Changing destination releases the old
+     station at once: its parts fly back to their corners while
+     the camera departs. The threshold screen follows the same
+     rule at the end of the dive. */
+  var revealedStation = -1, exploreRevealed = false;
+  var exploreComplete = false, exploreDone = false;
+  /* screen 2 readings count up as their cells lock in; leaving
+     resets them so the next arrival assembles from zero again.
+     Modes: 0 plain, 1 committed to the screen-2 settle (delays
+     compressed like the rest of the assembly, done by arrival),
+     2 the settle itself (final values now), 3 accelerate a count
+     already running from wherever it has reached. */
+  var esCountToken = 0;
+  function esCount(on, mode){
+    var token = ++esCountToken;
+    Array.prototype.forEach.call(
+      exploreScreen.querySelectorAll("[data-count]"), function(el){
+      var end = parseFloat(el.getAttribute("data-count")),
+          dec = parseInt(el.getAttribute("data-dec") || "0", 10),
+          pad = el.getAttribute("data-pad") === "1";
+      function fmt(v){
+        var t = v.toFixed(dec);
+        return pad && v < 10 ? "0" + t : t;
+      }
+      if (!on || reduced || mode === 2){ el.textContent = fmt(end); return; }
+      var from = mode === 3 ? (parseFloat(el.textContent) || 0) : 0;
+      var delay = parseInt(el.getAttribute("data-delay") || "0", 10),
+          dur = 1500, t0 = null, lastTxt = fmt(from);
+      if (mode === 1){ delay = Math.round(delay * 0.16); dur = 550; }
+      else if (mode === 3){ delay = 0; dur = 450; }
+      el.textContent = lastTxt;
+      function step(now){
+        if (token !== esCountToken) return;
+        if (t0 === null) t0 = now;
+        var p = clamp((now - t0 - delay) / dur, 0, 1);
+        /* smootherstep: no fast opening jump, digits tick over
+           evenly and only repaint when the shown value changes */
+        var txt = fmt(from + (end - from) * smoother(p));
+        if (txt !== lastTxt){ lastTxt = txt; el.textContent = txt; }
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  /* keyboard / screen-reader order follows the visible screen:
+     only the current of the nine screens is reachable, everything
+     else is inert, so tabbing and reading never wander through
+     off-screen stations or the retired cover */
+  var srStatus = document.getElementById("srStatus"),
+      coverEls = [document.querySelector(".intro-title"),
+        document.querySelector(".intro-timeline"),
+        document.querySelector(".intro-depth"),
+        document.querySelector(".intro-route"), introBottom],
+      a11yKey = "";
+  function setInert(el, on){
+    if (!el) return;
+    if (on){ el.setAttribute("inert", ""); el.inert = true;
+      el.setAttribute("aria-hidden", "true"); }
+    else { el.removeAttribute("inert"); el.inert = false;
+      el.removeAttribute("aria-hidden"); }
+  }
+  function syncA11y(dest){
+    var key;
+    if (dest === F_MIN) key = "cover";
+    else if (dest === EXPLORE_F) key = "explore";
+    else if (dest !== null && dest >= 0 && dest <= 6 && dest === Math.round(dest))
+      key = "st" + dest;
+    else return; /* mid-drag: keep the last settled screen */
+    if (key === a11yKey) return;
+    a11yKey = key;
+    var isStation = key.indexOf("st") === 0;
+    stations.forEach(function(st, i){ setInert(st, key !== "st" + i); });
+    setInert(intro, isStation);
+    coverEls.forEach(function(el){ setInert(el, key !== "cover"); });
+    setInert(exploreScreen, key !== "explore");
+    setInert(soundBtn, !isStation);
+    setInert(nextBtn, !isStation);
+    srStatus.textContent = key === "cover" ? "第 1 / 9 屏 · 深渊纪元"
+      : key === "explore" ? "第 2 / 9 屏 · 探索开始，按右方向键继续"
+      : "第 " + (parseInt(key.slice(2), 10) + 3) + " / 9 屏 · "
+        + NAMES[parseInt(key.slice(2), 10)];
+    var ae = document.activeElement;
+    if (ae && ae !== document.body && ae.closest && ae.closest("[inert]"))
+      stage.focus({ preventScroll: true }); /* keep keyboard context */
+  }
+  function updateReveals(){
+    var dest;
+    if (glide) dest = glide.to;
+    else if (snapTo !== null) dest = snapTo;
+    else if (dragActive) dest = null;
+    else {
+      var near = nearestStop(fTarget);
+      dest = Math.abs(fTarget - near) < 0.22 ? near : fTarget;
+    }
+    syncA11y(dest);
+    var want = -1, i, dist;
+    for (i = 0; i < 7; i++){
+      dist = Math.abs(fCur - i);
+      if ((dest === i && dist < 0.085)
+          || (dest === null && dist < 0.05 && Math.abs(fVel) < 0.3)) want = i;
+    }
+    if (want < 0 && revealedStation >= 0){
+      dist = Math.abs(fCur - revealedStation);
+      /* hold through a peek-drag or a wheel nudge (float dest):
+         only a real departure — another stop as destination, or
+         the camera actually leaving — releases the assembly, so
+         text never tears down and rebuilds on a nudge */
+      if (dest === revealedStation
+          || (STOPS.indexOf(dest) < 0 && dist < 0.24))
+        want = revealedStation;
+    }
+    if (want !== revealedStation){
+      if (revealedStation >= 0)
+        stations[revealedStation].classList.remove("revealed");
+      revealedStation = want;
+      if (want >= 0) stations[want].classList.add("revealed");
+      stage.classList.toggle("assembled", want >= 0);
+    }
+    var t = clamp((fCur - F_MIN) / (EXPLORE_F - F_MIN), 0, 1);
+    var u = clamp((fCur - EXPLORE_F) / (0 - EXPLORE_F), 0, 1);
+    var wantEx = false;
+    /* assembly starts early on the way in — mid-dive while the
+       water is still cross-fading, or mid-turn on the way back —
+       and runs compressed (.es-complete), so the whole screen
+       has landed before the camera settles on it */
+    if (dest === EXPLORE_F && t > 0.3 && u < 0.55) wantEx = true;
+    else if (dest === null && t > 0.85 && u < 0.02 && Math.abs(fVel) < 0.3)
+      wantEx = true;
+    else if (exploreRevealed && dest === EXPLORE_F) wantEx = true;
+    else if (exploreRevealed && STOPS.indexOf(dest) < 0 && t > 0.52 && u < 0.16)
+      wantEx = true;
+    var wasEx = exploreRevealed;
+    if (wantEx !== exploreRevealed){
+      exploreRevealed = wantEx;
+      exploreScreen.classList.toggle("revealed", wantEx);
+      esCount(wantEx, dest === EXPLORE_F ? 1 : 0);
+      if (!wantEx){
+        exploreComplete = false; exploreDone = false;
+        exploreScreen.classList.remove("es-complete", "es-done");
+      }
+    }
+    if (wantEx && dest === EXPLORE_F && !exploreComplete){
+      exploreComplete = true;
+      exploreScreen.classList.add("es-complete");
+      if (wasEx) esCount(true, 3); /* count already running: finish it fast */
+    }
+    /* the settle itself: parked exactly on screen 2 with nothing
+       moving, every part stands at its final state — counters at
+       their readings, no transition still owed. Halfway states
+       never get this; only the定格 does. */
+    var settledEx = wantEx && fCur === EXPLORE_F
+      && !glide && snapTo === null && !dragActive;
+    if (settledEx && !exploreDone){
+      exploreDone = true; exploreComplete = true;
+      exploreScreen.classList.add("es-complete", "es-done");
+      esCount(true, 2);
+    } else if (!settledEx && exploreDone){
+      exploreDone = false;
+      exploreScreen.classList.remove("es-done");
+    }
+  }
+
+  addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") advance();
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") glideBack();
+    else if ((e.key === " " || e.key === "Enter")
+        && !(e.target && e.target.closest && e.target.closest("button"))){
+      e.preventDefault();
+      advance();
+    }
+  });
+
+  /* ---------- bubbles + marine snow ----------
+     One lightweight canvas over the whole ocean (opening included):
+     irregular ellipses rising with a wobble, clustered unevenly,
+     and slow marine snow drifting down. Low alpha, small, and
+     thinned out at depth; ~110 particles, drawn every other frame.
+     On the underwater threshold (screen 2) they swell, brighten
+     and drift faster — the water there is full of life in the
+     light — then settle back to the quieter station density. */
+  var snowCv = document.getElementById("snow"), snowCtx = snowCv.getContext("2d");
+  var bubbles = [], snow = [], snowW = 0, snowH = 0;
+  function seedParticles(){
+    bubbles = []; snow = [];
+    var clusters = [];
+    for (var c = 0; c < 5; c++) clusters.push(Math.random());
+    var nb = VW <= 760 ? 20 : 32, ns = VW <= 760 ? 50 : 80, i, r;
+    for (i = 0; i < nb; i++){
+      r = Math.random() < 0.14 ? 5 + Math.random() * 6 : 1.2 + Math.random() * 3.8;
+      bubbles.push({
+        x: clamp(clusters[i % clusters.length] + (Math.random() - 0.5) * 0.34, 0.02, 0.98),
+        y: Math.random(), r: r, sq: 0.7 + Math.random() * 0.32,
+        sp: 11 + r * 2.8 + Math.random() * 11,
+        ph: Math.random() * 6.28, wob: 0.55 + Math.random() * 1.15,
+        a: 0.09 + Math.random() * 0.17
+      });
+    }
+    for (i = 0; i < ns; i++){
+      snow.push({
+        x: clamp(clusters[(i + 2) % clusters.length] + (Math.random() - 0.5) * 0.55, 0, 1),
+        y: Math.random(), r: 0.7 + Math.random() * 1.7,
+        sp: 4 + Math.random() * 9, ph: Math.random() * 6.28,
+        a: 0.06 + Math.random() * 0.19
+      });
+    }
+  }
+  function sizeSnow(){
+    var dpr = Math.min(window.devicePixelRatio || 1, VW <= 760 ? 1.25 : 1.5);
+    snowW = VW; snowH = VH;
+    snowCv.width = Math.round(VW * dpr);
+    snowCv.height = Math.round(VH * dpr);
+    snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!bubbles.length) seedParticles();
+    if (reduced) drawParticles(0, 0);
+  }
+  function drawParticles(now, dtS){
+    if (!snowW) return;
+    var ctx = snowCtx, t = now / 1000, i, p, x, y;
+    ctx.clearRect(0, 0, snowW, snowH);
+    var dim = 0.35 + water.light * 0.65; /* fewer visible motes at depth */
+    /* threshold boost: 1 on screen 2, easing to 0 at the surface
+       and at the first station, so the float swells with the dive */
+    var ex = clamp(1 - Math.abs(fCur - EXPLORE_F) / 0.42, 0, 1);
+    ex = ex * ex * (3 - 2 * ex);
+    var aMul = 1 + ex * 0.28, rMul = 1 + ex * 0.12, mDt = dtS * (1 + ex * 0.16);
+    for (i = 0; i < snow.length; i++){
+      p = snow[i];
+      if (dtS){
+        p.y += p.sp * mDt / snowH;
+        p.x += Math.sin(t * 0.24 + p.ph) * 0.000012 * (1 + ex);
+        if (p.y > 1.02){ p.y = -0.02; p.x = Math.random(); }
+      }
+      x = p.x * snowW + Math.sin(t * 0.22 + p.ph) * (7 + ex * 4);
+      y = p.y * snowH + Math.sin(t * 0.34 + p.ph * 1.6) * ex * 3;
+      ctx.beginPath();
+      ctx.arc(x, y, p.r * rMul, 0, 6.283);
+      ctx.fillStyle = "rgba(226,240,246," + Math.min(0.36, p.a * dim * aMul * (0.88 + 0.12 * Math.sin(t * 0.35 + p.ph))).toFixed(3) + ")";
+      ctx.fill();
+    }
+    for (i = 0; i < bubbles.length; i++){
+      p = bubbles[i];
+      if (dtS){
+        p.y -= p.sp * mDt / snowH;
+        if (p.y < -0.03){ p.y = 1.03; p.x = clamp(p.x + (Math.random() - 0.5) * 0.2, 0.02, 0.98); }
+      }
+      x = p.x * snowW + Math.sin(t * p.wob + p.ph) * (5 + p.r * 1.15) * (1 + ex * 0.55);
+      y = p.y * snowH;
+      var sq = p.sq + Math.sin(t * p.wob * 1.7 + p.ph) * 0.07; /* shape breathes */
+      var br = p.r * rMul;
+      ctx.beginPath();
+      ctx.ellipse(x, y, br, br * sq, Math.sin(t * 0.4 + p.ph) * 0.25, 0, 6.283);
+      ctx.strokeStyle = "rgba(214,238,250," + Math.min(0.44, p.a * dim * aMul).toFixed(3) + ")";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      if (p.r > 2.6){ /* small off-centre highlight, not a cartoon shine */
+        ctx.beginPath();
+        ctx.arc(x - br * 0.34, y - br * sq * 0.36, Math.max(0.7, br * 0.16), 0, 6.283);
+        ctx.fillStyle = "rgba(235,248,252," + Math.min(0.4, p.a * 0.9 * dim * aMul).toFixed(3) + ")";
+        ctx.fill();
+      }
+    }
+    drawWake(ctx, now, dtS); /* the pointer's trace and ripples, on top */
+  }
+
+  /* ---------- opening glitter: sun-path glints + caustic sparkle ----------
+     ~110 tiny horizontal facets, seeded once: small near
+     the horizon along the photograph's sun path (centre), wider and
+     sparser toward the foreground waterline, plus slow cyan caustic
+     sparkle along the bottom. Each breathes on its own slow period
+     with an alpha floor, so the sun path shimmers without ever
+     flashing. Drawn every other frame,
+     only while the opening is on screen; the canvas rides inside
+     .intro-sea, so it bobs, sinks and darkens with the photograph. */
+  var glitterCv = document.getElementById("glitter"),
+      glitterCtx = glitterCv.getContext("2d");
+  var glints = [], glitterW = 0, glitterH = 0;
+  function gauss(){ return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; }
+  function seedGlitter(){
+    glints = [];
+    var small = VW <= 760, i, v;
+    var nSurf = small ? 48 : 76, nCaus = small ? 24 : 36;
+    for (i = 0; i < nSurf; i++){
+      v = Math.pow(Math.random(), 0.85); /* 0 at horizon, 1 at foreground waterline */
+      glints.push({
+        u: 0.53 + gauss() * (0.07 + v * 0.13),
+        v: 0.335 + v * 0.165,
+        w: 5 + v * 26 + Math.random() * 9,
+        h: 0.9 + v * 1.3,
+        ph: Math.random() * 6.28,
+        sp: 0.42 + Math.random() * 0.55, /* breathing period ~6.5–15 s */
+        a: 0.16 + Math.random() * 0.2,
+        warm: true
+      });
+    }
+    for (i = 0; i < nCaus; i++){
+      glints.push({
+        u: 0.34 + gauss() * 0.34,
+        v: 0.74 + Math.random() * 0.22,
+        w: 13 + Math.random() * 36,
+        h: 1.0 + Math.random() * 1.6,
+        ph: Math.random() * 6.28,
+        sp: 0.28 + Math.random() * 0.36, /* caustics breathe slower still */
+        a: 0.07 + Math.random() * 0.11,
+        warm: false
+      });
+    }
+  }
+  function sizeGlitter(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    glitterW = glitterCv.clientWidth || VW;
+    glitterH = glitterCv.clientHeight || VH;
+    glitterCv.width = Math.round(glitterW * dpr);
+    glitterCv.height = Math.round(glitterH * dpr);
+    glitterCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!glints.length) seedGlitter();
+  }
+  function drawGlitter(now){
+    if (!glitterW) return;
+    var ctx = glitterCtx, t = now / 1000, i, p, tw, x, y;
+    ctx.clearRect(0, 0, glitterW, glitterH);
+    for (i = 0; i < glints.length; i++){
+      p = glints[i];
+      /* a slow breath with a floor: glints swell and settle,
+         never flashing on and off */
+      tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * p.sp + p.ph));
+      x = p.u * glitterW + Math.sin(t * 0.21 + p.ph) * 5;
+      y = p.v * glitterH + Math.sin(t * 0.3 + p.ph * 1.7) * 3;
+      ctx.beginPath();
+      ctx.ellipse(x, y, p.w / 2 * (0.85 + 0.3 * tw), p.h, 0, 0, 6.283);
+      ctx.fillStyle = p.warm
+        ? "rgba(255,250,235," + (p.a * tw).toFixed(3) + ")"
+        : "rgba(190,240,252," + (p.a * tw).toFixed(3) + ")";
+      ctx.fill();
+    }
+  }
+
+  /* ---------- main loop: smoothed camera over a living sea ---------- */
+  var last = performance.now();
+  var smoothLight = ST[0].light;
+  var lastAppliedF = null, lastSnowT = 0, travelling = false;
+  function frame(now){
+    requestAnimationFrame(frame);
+    tick++;
+    if (document.hidden){ last = now; return; }
+    var dt = Math.min(100, now - last); last = now;
+    var dtS = Math.min(dt, 50) / 1000;
+    if (glide){
+      /* tap-glide: fCur follows the eased path exactly, fTarget rides
+         along so the readouts track the same motion */
+      var gt = (now - glide.start) / glide.dur; /* eased path, exact follow */
+      if (gt >= 1){ fCur = glide.to; fTarget = glide.to; fVel = 0; glide = null; }
+      else {
+        var nf = lerp(glide.from, glide.to, glideEase(gt));
+        fVel = dtS > 0 ? (nf - fCur) / dtS : 0;
+        fCur = nf; fTarget = nf;
+      }
+    } else if (dragActive){
+      /* fCur already follows the finger 1:1 in pointermove */
+    } else if (snapTo !== null){
+      /* inertia + snap: a slow, critically-damped spring that
+         starts at the release velocity — the finger's motion
+         carries on and settles over ~2 s, lands exactly on the
+         station, no bounce; data assembles during the last,
+         near-still stretch of the settle. Screen 2's settle is
+         firmer: the same damped shape pulled in sooner, so the
+         threshold定格 lands decisively instead of creeping the
+         last stretch halfway-shown. Other stations unchanged. */
+      var stiff = snapTo === EXPLORE_F;
+      fVel += ((snapTo - fCur) * (stiff ? 46 : 18)
+        - fVel * (stiff ? 13.6 : 8.5)) * dtS;
+      fCur += fVel * dtS;
+      if (Math.abs(snapTo - fCur) < (stiff ? 0.0018 : 0.0006)
+          && Math.abs(fVel) < (stiff ? 0.02 : 0.006)){
+        fCur = snapTo; fTarget = snapTo; fVel = 0; snapTo = null;
+      }
+    } else {
+      if (momentum !== 0 && !dragging){
+        fTarget = clamp(fTarget + momentum * dt / 1000, F_MIN, F_MAX);
+        momentum *= Math.exp(-dt / 300); /* inertia decay */
+        if (Math.abs(momentum) < 0.01 || fTarget === F_MIN || fTarget === F_MAX) momentum = 0;
+      }
+      if (reduced){ fCur = fTarget; fVel = 0; }
+      else {
+        fVel += ((fTarget - fCur) * 92 - fVel * 18.5) * dtS; /* stiff follow: wheel/trackpad stays glued */
+        fCur += fVel * dtS;
+        if (fCur < F_MIN - 0.04){ fCur = F_MIN - 0.04; fVel = Math.max(fVel, 0); }
+        if (fCur > F_MAX + 0.03){ fCur = F_MAX + 0.03; fVel = Math.min(fVel, 0); }
+        if (Math.abs(fTarget - fCur) < 0.0004 && Math.abs(fVel) < 0.004){ fCur = fTarget; fVel = 0; }
+      }
+    }
+    updateReveals();
+    var nowTravelling = !!glide || snapTo !== null || dragActive || momentum !== 0
+      || Math.abs(fVel) > 0.015 || Math.abs(fTarget - fCur) > 0.0015;
+    if (nowTravelling !== travelling){
+      travelling = nowTravelling;
+      stage.classList.toggle("traveling", travelling); /* parks blended glows only */
+      if (!travelling) updateVideos(true); /* arrival: prime the new neighbours */
+    }
+    /* parked at a station with nothing moving: the scene is fully
+       composited, so skip every style write and leave the main
+       thread to the playing video alone */
+    var parked = !travelling && lastAppliedF === fCur;
+    if (!parked){
+      updateVideos();
+      applyIntro();
+      applyFrame(now);
+      lastAppliedF = fCur;
+    }
+    updateAudio(now);
+    /* bubbles/marine snow + glitter: every 2nd frame at one
+       constant rate, parked or travelling — dropping to every 4th
+       during a switch made particle alpha and glitter twinkle
+       step visibly at departure and arrival. Real elapsed time
+       keeps motion speed unchanged. A live pointer wake (trace,
+       ripples, press) draws every frame for its short life so
+       the water answers without stepping. */
+    if (!reduced && (wakeLive(now) || tick % 2 === 0)){
+      drawParticles(now, Math.min(now - lastSnowT, 120) / 1000);
+      lastSnowT = now;
+      if (fCur < EXPLORE_F + 0.1) drawGlitter(now); /* surface glitter only */
+    }
+
+    /* light lags slightly behind the camera: sinking feel (audio filter) */
+    var k = reduced ? 1 : 1 - Math.exp(-dt / 420);
+    smoothLight += (water.light - smoothLight) * k;
+  }
+
+  /* ---------- underwater sound: generated, optional, off by default ----------
+     Brown-noise water through a lowpass that closes as the camera sinks,
+     a slow swell, a sub rumble and occasional bubbles. No audio files. */
+  var soundBtn = document.getElementById("soundBtn"),
+      soundLabel = document.getElementById("soundLabel");
+  var AC = null, master = null, waterFilter = null, soundOn = false, lastAudioT = 0;
+  function buildAudio(){
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return false;
+    AC = new Ctx();
+    master = AC.createGain(); master.gain.value = 0;
+    master.connect(AC.destination);
+    waterFilter = AC.createBiquadFilter();
+    waterFilter.type = "lowpass"; waterFilter.frequency.value = 620; waterFilter.Q.value = 0.4;
+    var noiseGain = AC.createGain(); noiseGain.gain.value = 0.15;
+    waterFilter.connect(noiseGain); noiseGain.connect(master);
+    var len = AC.sampleRate * 3, buf = AC.createBuffer(1, len, AC.sampleRate);
+    var data = buf.getChannelData(0), lastOut = 0, i;
+    for (i = 0; i < len; i++){ /* brown noise: muffled, watery */
+      var white = Math.random() * 2 - 1;
+      lastOut = (lastOut + 0.02 * white) / 1.02;
+      data[i] = lastOut * 3.2;
+    }
+    var src = AC.createBufferSource();
+    src.buffer = buf; src.loop = true; src.connect(waterFilter); src.start();
+    var lfo = AC.createOscillator(), lfoGain = AC.createGain();
+    lfo.frequency.value = 0.07; lfoGain.gain.value = 0.05;
+    lfo.connect(lfoGain); lfoGain.connect(noiseGain.gain); lfo.start();
+    var sub = AC.createOscillator(), subGain = AC.createGain();
+    sub.type = "sine"; sub.frequency.value = 52; subGain.gain.value = 0.016;
+    sub.connect(subGain); subGain.connect(master); sub.start();
+    (function bubbleLoop(){
+      setTimeout(function(){
+        if (soundOn && AC && !document.hidden){
+          var t0 = AC.currentTime, osc = AC.createOscillator(), g = AC.createGain();
+          var f0 = 380 + Math.random() * 420;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f0, t0);
+          osc.frequency.exponentialRampToValueAtTime(f0 * 1.9, t0 + 0.14);
+          g.gain.setValueAtTime(0, t0);
+          g.gain.linearRampToValueAtTime(0.035, t0 + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+          osc.connect(g); g.connect(waterFilter);
+          osc.start(t0); osc.stop(t0 + 0.26);
+        }
+        bubbleLoop();
+      }, 900 + Math.random() * 2600);
+    })();
+    return true;
+  }
+  soundBtn.addEventListener("click", function(){
+    if (dragMoved > 8) return; /* a swipe ending here is not a tap */
+    if (!AC && !buildAudio()){
+      soundLabel.textContent = "水下声 · 不可用";
+      return;
+    }
+    soundOn = !soundOn;
+    var t0 = AC.currentTime;
+    if (soundOn){
+      AC.resume();
+      master.gain.cancelScheduledValues(t0);
+      master.gain.setTargetAtTime(0.85, t0, 0.6);
+    } else {
+      master.gain.cancelScheduledValues(t0);
+      master.gain.setTargetAtTime(0, t0, 0.25);
+    }
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    soundLabel.textContent = soundOn ? "水下声 · 开" : "水下声 · 关";
+  });
+  function updateAudio(now){
+    if (!soundOn || !AC || now - lastAudioT < 180) return;
+    lastAudioT = now;
+    /* deeper = darker = more muffled; light returning reopens the filter */
+    waterFilter.frequency.setTargetAtTime(150 + smoothLight * 780, AC.currentTime, 0.4);
+  }
+
+  layout();
+  applyFrame();
+  applyIntro();
+  /* zone heights shift when the serif/mono fonts land; rebuild so
+     the link anchors sit on the real text edges */
+  if (document.fonts && document.fonts.ready)
+    document.fonts.ready.then(function(){ layout(); lastAppliedF = null; applyFrame(); });
+  updateVideos(true);
+  requestAnimationFrame(frame);
+
+  var resizeTimer = null;
+  addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){ layout(); lastIntroF = null; lastAppliedF = null; applyIntro(); applyFrame(); }, 120);
+  });
+})();
+</script>
+</body>
+</html>
